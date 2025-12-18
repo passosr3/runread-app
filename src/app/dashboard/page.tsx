@@ -5,12 +5,25 @@ import InProgressBooks from "@/components/dashboard/in-progress-books";
 import MyBadges from "@/components/dashboard/my-badges";
 import { getMockUser, getUserProgress } from "@/lib/data-service";
 import { notFound } from "next/navigation";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { AlertTriangle } from "lucide-react";
+
 
 export default async function DashboardPage() {
     const user = await getMockUser();
     
     if (!user) {
-        return notFound();
+        return (
+             <div className="p-4 sm:p-6 md:p-8">
+                <Alert variant="destructive">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertTitle>Erro de Conexão</AlertTitle>
+                    <AlertDescription>
+                        Não foi possível conectar ao servidor do PocketBase. Verifique se ele está em execução e se a variável de ambiente `NEXT_PUBLIC_POCKETBASE_URL` está configurada corretamente.
+                    </AlertDescription>
+                </Alert>
+            </div>
+        )
     }
 
     const userProgress = await getUserProgress(user.id);

@@ -1,6 +1,6 @@
 import { pb, getFileUrl as getPbFileUrl } from './pocketbase';
 import type { Book, UserProgress, Challenge, Badge, User, Run } from './types';
-import type { BooksResponse, ChallengesResponse, UserProgressResponse, RunHistoryResponse, BadgesResponse } from './types-pocketbase';
+import type { BooksResponse, ChallengesResponse, UserProgressResponse, RunHistoryResponse, BadgesResponse, UsersResponse } from './types-pocketbase';
 import * as LucideIcons from 'lucide-react';
 
 const MOCK_USER_ID = 'pvl44h0l3f2cb09'; // Replace with a real user ID from your PocketBase instance
@@ -66,8 +66,13 @@ function mapRunHistory(record: RunHistoryResponse): Run {
 }
 
 export async function getBooks(): Promise<Book[]> {
-    const records = await pb.collection('books').getFullList({ sort: '-created' });
-    return records.map(mapBook);
+    try {
+        const records = await pb.collection('books').getFullList({ sort: '-created' });
+        return records.map(mapBook);
+    } catch (error) {
+        console.error("Could not fetch books from PocketBase:", error);
+        return [];
+    }
 }
 
 export async function getBook(id: string): Promise<Book | null> {
@@ -81,29 +86,42 @@ export async function getBook(id: string): Promise<Book | null> {
 }
 
 export async function getChallenges(): Promise<Challenge[]> {
-    const records = await pb.collection('challenges').getFullList({ expand: 'badge' });
-    return records.map(mapChallenge);
+    try {
+        const records = await pb.collection('challenges').getFullList({ expand: 'badge' });
+        return records.map(mapChallenge);
+    } catch (error) {
+        console.error("Could not fetch challenges from PocketBase:", error);
+        return [];
+    }
 }
 
 export async function getUserProgress(userId: string): Promise<UserProgress[]> {
-    const records = await pb.collection('user_progress').getFullList({
-        filter: `user.id = "${userId}"`,
-        expand: 'book',
-    });
-    return records.map(mapUserProgress);
+    try {
+        const records = await pb.collection('user_progress').getFullList({
+            filter: `user.id = "${userId}"`,
+            expand: 'book',
+        });
+        return records.map(mapUserProgress);
+    } catch (error) {
+        console.error("Could not fetch user progress from PocketBase:", error);
+        return [];
+    }
 }
 
 export async function getBadges(): Promise<Badge[]> {
-    const records = await pb.collection('badges').getFullList();
-    return records.map(mapBadge);
+     try {
+        const records = await pb.collection('badges').getFullList();
+        return records.map(mapBadge);
+    } catch (error) {
+        console.error("Could not fetch badges from PocketBase:", error);
+        return [];
+    }
 }
 
 export async function getUser(userId: string): Promise<User | null> {
     try {
-        const userRecord = await pb.collection('users').getOne(userId, {
-            expand: 'user_earned_badges_via_user.badge,run_history_via_user',
-        });
-        
+        const userRecord = await pb.collection('users').getOne(userId);
+
         const earnedBadgesRecords = await pb.collection('user_earned_badges').getFullList({
             filter: `user.id = "${userId}"`,
             expand: 'badge'
