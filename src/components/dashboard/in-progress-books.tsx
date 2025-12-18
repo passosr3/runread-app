@@ -1,18 +1,14 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { books, userProgress } from "@/lib/data";
+import { getUserProgress } from "@/lib/data-service";
 import { BookUp } from "lucide-react";
 import Image from 'next/image';
-import placeholderImages from '@/lib/placeholder-images.json';
 import Link from 'next/link';
 import { Progress } from "@/components/ui/progress";
 
 
-export default function InProgressBooks() {
-    const inProgress = userProgress.map(progress => {
-        const book = books.find(b => b.id === progress.bookId);
-        return { ...progress, book };
-    }).filter(item => item.book);
+export default async function InProgressBooks({ userId }: { userId: string }) {
+    const inProgress = (await getUserProgress(userId)).filter(p => p.progressPercent < 100);
 
     return (
         <Card>
@@ -24,21 +20,20 @@ export default function InProgressBooks() {
             </CardHeader>
             <CardContent>
                 <div className="space-y-4">
+                    {inProgress.length === 0 && (
+                        <p className="text-muted-foreground text-sm">Nenhum livro em andamento. Comece um na biblioteca!</p>
+                    )}
                     {inProgress.map(item => {
                         if (!item.book) return null;
-                        const coverImage = placeholderImages.placeholderImages.find(p => p.id === item.book.coverImageId);
                         return (
                             <div key={item.book.id} className="flex items-center gap-4">
-                                {coverImage &&
-                                    <Image
-                                        src={coverImage.imageUrl}
-                                        alt={item.book.title}
-                                        width={40}
-                                        height={60}
-                                        className="rounded-md object-cover"
-                                        data-ai-hint={coverImage.imageHint}
-                                     />
-                                }
+                                <Image
+                                    src={item.book.coverImageUrl}
+                                    alt={item.book.title}
+                                    width={40}
+                                    height={60}
+                                    className="rounded-md object-cover"
+                                 />
                                 <div className="flex-1">
                                     <h4 className="font-semibold truncate">{item.book.title}</h4>
                                     <p className="text-xs text-muted-foreground">{item.book.author}</p>

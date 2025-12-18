@@ -1,9 +1,9 @@
-import { books } from "@/lib/data";
+import { getBook } from "@/lib/data-service";
 import { notFound } from "next/navigation";
 import RunPlayer from "@/components/run/run-player";
 
-export default function RunPage({ params }: { params: { id: string } }) {
-    const book = books.find(b => b.id === params.id);
+export default async function RunPage({ params }: { params: { id: string } }) {
+    const book = await getBook(params.id);
 
     if (!book) {
         notFound();

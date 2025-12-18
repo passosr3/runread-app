@@ -2,7 +2,7 @@ export type Book = {
   id: string;
   title: string;
   author: string;
-  coverImageId: string;
+  coverImageUrl: string;
   synopsis: string;
   genre: string;
   durationMinutes: number;
@@ -10,18 +10,9 @@ export type Book = {
 };
 
 export type UserProgress = {
-  bookId: string;
+  book?: Book;
   progressPercent: number;
   lastPositionSeconds: number;
-};
-
-export type Challenge = {
-  id: string;
-  title: string;
-  description: string;
-  imageId: string;
-  requiredBooks: string[];
-  badgeId: string;
 };
 
 export type Badge = {
@@ -30,15 +21,32 @@ export type Badge = {
   icon: React.ComponentType<{ className?: string }>;
 };
 
+export type Challenge = {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  requiredBooks: string[];
+  badge: Badge;
+};
+
+export type Run = {
+  date: string,
+  distance: number 
+}
+
 export type User = {
+  id: string;
   name: string;
-  avatarImageId: string;
+  avatarUrl: string;
+  weight_kg?: number;
+  height_cm?: number;
   stats: {
     booksFinished: number;
     totalKilometers: number;
     totalHours: number;
     avgPace: string;
   };
-  badges: string[];
-  runHistory: { date: string, distance: number }[];
+  badges: Badge[];
+  runHistory: Run[];
 };

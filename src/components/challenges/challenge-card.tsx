@@ -2,35 +2,32 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import type { Challenge } from "@/lib/types";
-import { userProgress, badges } from "@/lib/data";
+import { getUserProgress } from "@/lib/data-service";
 import Image from "next/image";
-import placeholderImages from '@/lib/placeholder-images.json';
 import { Award } from "lucide-react";
 
 type ChallengeCardProps = {
     challenge: Challenge;
+    userId: string;
 }
 
-export default function ChallengeCard({ challenge }: ChallengeCardProps) {
-    const image = placeholderImages.placeholderImages.find(p => p.id === challenge.imageId);
-    const badge = badges.find(b => b.id === challenge.badgeId);
-    
-    const booksInProgress = userProgress.filter(p => challenge.requiredBooks.includes(p.bookId));
-    const booksCompleted = booksInProgress.filter(p => p.progressPercent === 100).length;
+export default async function ChallengeCard({ challenge, userId }: ChallengeCardProps) {
+    const userProgressList = await getUserProgress(userId);
+
+    const booksInProgressForChallenge = userProgressList.filter(p => p.book && challenge.requiredBooks.includes(p.book.id));
+    const booksCompleted = booksInProgressForChallenge.filter(p => p.progressPercent === 100).length;
     const progress = (booksCompleted / challenge.requiredBooks.length) * 100;
+    const badge = challenge.badge;
 
     return (
         <Card className="overflow-hidden group">
             <div className="relative aspect-video">
-                {image && (
-                     <Image
-                        src={image.imageUrl}
-                        alt={challenge.title}
-                        fill
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
-                        data-ai-hint={image.imageHint}
-                    />
-                )}
+                 <Image
+                    src={challenge.imageUrl}
+                    alt={challenge.title}
+                    fill
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-6">
                     <h2 className="text-2xl font-bold font-headline text-white">{challenge.title}</h2>

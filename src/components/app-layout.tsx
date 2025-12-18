@@ -47,7 +47,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <aside className="fixed top-0 left-0 h-full w-64 bg-card border-r z-10 flex flex-col">
                 <div className="p-6 flex items-center gap-2 border-b">
                     <Dumbbell className="h-8 w-8 text-primary" />
-                    <h1 className="text-2xl font-bold font-headline">RunWise Audio</h1>
+                    <h1 className="text-2xl font-bold font-headline">RunRead</h1>
                 </div>
                 <nav className="flex-1 p-4">
                     <ul>

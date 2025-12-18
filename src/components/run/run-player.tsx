@@ -3,35 +3,64 @@
 import { useState, useEffect, useMemo } from 'react';
 import type { Book } from '@/lib/types';
 import Image from 'next/image';
-import placeholderImages from '@/lib/placeholder-images.json';
 import { Button } from '@/components/ui/button';
 import { Pause, Play, Square, SkipBack, SkipForward, X } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
-import { userProgress } from '@/lib/data';
+import { getUserProgress } from '@/lib/data-service';
 import Link from 'next/link';
 import { Card } from '../ui/card';
 import { useRouter } from 'next/navigation';
+import { pb } from '@/lib/pocketbase';
 
 type RunPlayerProps = {
     book: Book;
 };
 
+// Mocked user ID. In a real app, you'd get this from your auth context.
+const MOCK_USER_ID = 'pvl44h0l3f2cb09';
+
 export default function RunPlayer({ book }: RunPlayerProps) {
     const router = useRouter();
-    const coverImage = placeholderImages.placeholderImages.find(p => p.id === book.coverImageId);
-    
-    const initialProgress = useMemo(() => userProgress.find(p => p.bookId === book.id) || { lastPositionSeconds: 0, progressPercent: 0 }, [book.id]);
+
+    const [initialProgress, setInitialProgress] = useState({ lastPositionSeconds: 0, progressPercent: 0 });
+    const [isLoading, setIsLoading] = useState(true);
 
     const [isPlaying, setIsPlaying] = useState(true);
     const [elapsedTime, setElapsedTime] = useState(0); // in seconds
     const [distance, setDistance] = useState(0); // in km
     const [currentPace, setCurrentPace] = useState(330); // seconds per km (5'30")
     
-    const [audioPosition, setAudioPosition] = useState(initialProgress.lastPositionSeconds);
+    const [audioPosition, setAudioPosition] = useState(0);
     
     const audioProgressPercent = (audioPosition / (book.durationMinutes * 60)) * 100;
 
+    // Fetch initial progress
     useEffect(() => {
+        async function fetchProgress() {
+            try {
+                const progressRecords = await pb.collection('user_progress').getFullList({
+                    filter: `user.id = "${MOCK_USER_ID}" && book.id = "${book.id}"`
+                });
+                if (progressRecords.length > 0) {
+                    setInitialProgress({
+                        lastPositionSeconds: progressRecords[0].last_position_seconds,
+                        progressPercent: progressRecords[0].progress_percent,
+                    });
+                    setAudioPosition(progressRecords[0].last_position_seconds);
+                }
+            } catch (error) {
+                console.error("Failed to fetch user progress", error);
+            } finally {
+                setIsLoading(false);
+            }
+        }
+        fetchProgress();
+    }, [book.id]);
+
+
+    useEffect(() => {
+        if (isLoading) return; // Don't start timer until initial data is loaded
+
         let interval: NodeJS.Timeout | null = null;
         if (isPlaying) {
             interval = setInterval(() => {
@@ -47,7 +76,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         return () => {
             if (interval) clearInterval(interval);
         };
-    }, [isPlaying, currentPace]);
+    }, [isPlaying, currentPace, isLoading]);
     
     const formatTime = (seconds: number) => {
         const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
@@ -62,25 +91,65 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         return `${minutes}'${seconds}"`;
     };
 
-    const handleFinishRun = () => {
-        // Here you would typically save the run data
-        console.log("Run finished!");
-        router.push('/dashboard');
+    const handleFinishRun = async () => {
+        setIsPlaying(false);
+        try {
+            // 1. Save Run History
+            await pb.collection('run_history').create({
+                user: MOCK_USER_ID,
+                date: new Date().toISOString(),
+                distance_km: distance,
+            });
+
+            // 2. Update User Progress
+            const progressRecords = await pb.collection('user_progress').getFullList({
+                filter: `user.id = "${MOCK_USER_ID}" && book.id = "${book.id}"`
+            });
+
+            if (progressRecords.length > 0) {
+                // Update existing progress
+                const recordId = progressRecords[0].id;
+                await pb.collection('user_progress').update(recordId, {
+                    progress_percent: audioProgressPercent,
+                    last_position_seconds: audioPosition,
+                });
+            } else {
+                // Create new progress record
+                await pb.collection('user_progress').create({
+                    user: MOCK_USER_ID,
+                    book: book.id,
+                    progress_percent: audioProgressPercent,
+                    last_position_seconds: audioPosition,
+                });
+            }
+             console.log("Run data saved successfully!");
+
+        } catch (error) {
+            console.error("Failed to save run data:", error);
+            // Optionally: show an error toast to the user
+        } finally {
+            router.push('/dashboard');
+        }
     };
 
     const bookTimeRemaining = (book.durationMinutes * 60) - audioPosition;
+    
+    if (isLoading) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-background">
+                <p className="text-foreground">Carregando sua corrida...</p>
+            </div>
+        );
+    }
 
     return (
         <div className="relative min-h-screen w-full flex flex-col items-center justify-between text-white p-4 sm:p-6 md:p-8">
-            {coverImage && (
-                <Image
-                    src={coverImage.imageUrl}
-                    alt={book.title}
-                    fill
-                    className="object-cover z-0 opacity-10"
-                    data-ai-hint={coverImage.imageHint}
-                />
-            )}
+            <Image
+                src={book.coverImageUrl}
+                alt={book.title}
+                fill
+                className="object-cover z-0 opacity-10"
+            />
              <div className="absolute inset-0 bg-background/80 z-0" />
             
             <header className="relative z-10 w-full flex justify-between items-center">
@@ -124,7 +193,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                 </Card>
 
                 <div className="flex items-center justify-center gap-4">
-                    <Button variant="ghost" size="icon" className="h-16 w-16">
+                    <Button variant="ghost" size="icon" className="h-16 w-16" onClick={() => setAudioPosition(p => Math.max(0, p - 30))}>
                         <SkipBack className="h-8 w-8"/>
                     </Button>
                     <Button
@@ -134,7 +203,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                     >
                         {isPlaying ? <Pause className="h-10 w-10"/> : <Play className="h-10 w-10 ml-1"/>}
                     </Button>
-                    <Button variant="ghost" size="icon" className="h-16 w-16">
+                    <Button variant="ghost" size="icon" className="h-16 w-16" onClick={() => setAudioPosition(p => p + 30)}>
                         <SkipForward className="h-8 w-8"/>
                     </Button>
                 </div>

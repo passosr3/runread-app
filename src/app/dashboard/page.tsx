@@ -1,11 +1,21 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { user } from "@/lib/data";
 import { BookCheck, Calendar, Clock, Gauge, Trophy } from "lucide-react";
 import HabitChart from "@/components/dashboard/habit-chart";
 import InProgressBooks from "@/components/dashboard/in-progress-books";
 import MyBadges from "@/components/dashboard/my-badges";
+import { getMockUser, getUserProgress } from "@/lib/data-service";
+import { notFound } from "next/navigation";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+    const user = await getMockUser();
+    
+    if (!user) {
+        return notFound();
+    }
+
+    const userProgress = await getUserProgress(user.id);
+    const inProgressCount = userProgress.filter(p => p.progressPercent < 100).length;
+
     return (
         <div className="p-4 sm:p-6 md:p-8 space-y-8">
             <header>
@@ -21,7 +31,7 @@ export default function DashboardPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{user.stats.booksFinished}</div>
-                        <p className="text-xs text-muted-foreground">de 5 em andamento</p>
+                        <p className="text-xs text-muted-foreground">de {inProgressCount} em andamento</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -30,7 +40,7 @@ export default function DashboardPage() {
                         <Gauge className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{user.stats.totalKilometers} km</div>
+                        <div className="text-2xl font-bold">{user.stats.totalKilometers.toFixed(1)} km</div>
                         <p className="text-xs text-muted-foreground">+20.1% do último mês</p>
                     </CardContent>
                 </Card>
@@ -71,8 +81,8 @@ export default function DashboardPage() {
                     </Card>
                 </div>
                 <div className="space-y-8">
-                     <InProgressBooks />
-                     <MyBadges />
+                     <InProgressBooks userId={user.id} />
+                     <MyBadges user={user} />
                 </div>
             </div>
         </div>

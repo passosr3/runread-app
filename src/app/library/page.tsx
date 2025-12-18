@@ -1,9 +1,11 @@
 import { Input } from "@/components/ui/input";
-import { books } from "@/lib/data";
+import { getBooks } from "@/lib/data-service";
 import { Search } from "lucide-react";
 import BookCard from "@/components/library/book-card";
 
-export default function LibraryPage() {
+export default async function LibraryPage() {
+    const books = await getBooks();
+
     return (
         <div className="p-4 sm:p-6 md:p-8 space-y-8">
              <header>

@@ -36,7 +36,7 @@ export default function LandingPage() {
       <header className="px-4 lg:px-6 h-14 flex items-center">
         <Link href="#" className="flex items-center justify-center" prefetch={false}>
           <Dumbbell className="h-6 w-6 text-primary" />
-          <span className="ml-2 text-xl font-headline font-bold">RunWise Audio</span>
+          <span className="ml-2 text-xl font-headline font-bold">RunRead</span>
         </Link>
       </header>
       <main className="flex-1">
@@ -58,7 +58,7 @@ export default function LandingPage() {
                     Converta Seus Quilômetros em Páginas
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    RunWise Audio transforma cada corrida em uma sessão de leitura produtiva. Ouça audiolivros cativantes, acompanhe seu progresso e transforme sua jornada fitness em uma aventura literária.
+                    RunRead transforma cada corrida em uma sessão de leitura produtiva. Ouça audiolivros cativantes, acompanhe seu progresso e transforme sua jornada fitness em uma aventura literária.
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
@@ -104,7 +104,7 @@ export default function LandingPage() {
         </section>
       </main>
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
-        <p className="text-xs text-muted-foreground">&copy; 2024 RunWise Audio. Todos os direitos reservados.</p>
+        <p className="text-xs text-muted-foreground">&copy; 2024 RunRead. Todos os direitos reservados.</p>
         <nav className="sm:ml-auto flex gap-4 sm:gap-6">
           <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
             Termos de Serviço

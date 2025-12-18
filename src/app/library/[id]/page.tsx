@@ -1,36 +1,30 @@
-import { books } from "@/lib/data";
+import { getBook } from "@/lib/data-service";
 import { notFound } from "next/navigation";
 import Image from 'next/image';
-import placeholderImages from '@/lib/placeholder-images.json';
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock, Star, Zap } from "lucide-react";
 import Link from "next/link";
 import PaceEstimator from "@/components/library/pace-estimator";
 
-export default function BookDetailPage({ params }: { params: { id: string } }) {
-    const book = books.find(b => b.id === params.id);
+export default async function BookDetailPage({ params }: { params: { id: string } }) {
+    const book = await getBook(params.id);
 
     if (!book) {
         notFound();
     }
 
-    const coverImage = placeholderImages.placeholderImages.find(p => p.id === book.coverImageId);
-
     return (
         <div className="p-4 sm:p-6 md:p-8">
             <div className="grid md:grid-cols-3 gap-8">
                 <div className="md:col-span-1">
-                    {coverImage &&
-                        <Image
-                            src={coverImage.imageUrl}
-                            alt={book.title}
-                            width={400}
-                            height={600}
-                            className="rounded-lg shadow-2xl w-full"
-                            data-ai-hint={coverImage.imageHint}
-                        />
-                    }
+                    <Image
+                        src={book.coverImageUrl}
+                        alt={book.title}
+                        width={400}
+                        height={600}
+                        className="rounded-lg shadow-2xl w-full"
+                    />
                      <Link href={`/run/${book.id}`} className="w-full">
                         <Button size="lg" className="w-full mt-6">
                             <Zap className="mr-2 h-5 w-5" />

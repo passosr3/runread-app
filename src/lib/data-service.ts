@@ -1,0 +1,153 @@
+import { pb, getFileUrl as getPbFileUrl } from './pocketbase';
+import type { Book, UserProgress, Challenge, Badge, User, Run } from './types';
+import type { BooksResponse, ChallengesResponse, UserProgressResponse, RunHistoryResponse, BadgesResponse } from './types-pocketbase';
+import * as LucideIcons from 'lucide-react';
+
+const MOCK_USER_ID = 'pvl44h0l3f2cb09'; // Replace with a real user ID from your PocketBase instance
+
+const iconMap: { [key: string]: React.ComponentType<{ className?: string }> } = LucideIcons;
+
+
+function getFileUrl(record: any, fieldName: string, fallback?: string): string {
+    if (record && record[fieldName]) {
+        return pb.files.getUrl(record, record[fieldName]);
+    }
+    return fallback || 'https://placehold.co/400x600';
+}
+
+function mapBook(record: BooksResponse): Book {
+    return {
+        id: record.id,
+        title: record.title,
+        author: record.author,
+        coverImageUrl: getFileUrl(record, 'cover_image', 'https://placehold.co/300x450'),
+        synopsis: record.synopsis,
+        genre: record.genre,
+        durationMinutes: record.duration_minutes,
+        rating: record.rating,
+    };
+}
+
+function mapChallenge(record: ChallengesResponse): Challenge {
+    const badge = record.expand?.badge as BadgesResponse | undefined;
+    return {
+        id: record.id,
+        title: record.title,
+        description: record.description,
+        imageUrl: getFileUrl(record, 'image', 'https://placehold.co/600x400'),
+        requiredBooks: record.required_books,
+        badge: badge ? mapBadge(badge) : { id: 'unknown', name: 'Unknown Badge', icon: LucideIcons.HelpCircle },
+    };
+}
+
+function mapBadge(record: BadgesResponse): Badge {
+    const IconComponent = iconMap[record.icon_name] || LucideIcons.Award;
+    return {
+        id: record.id,
+        name: record.name,
+        icon: IconComponent,
+    };
+}
+
+function mapUserProgress(record: UserProgressResponse): UserProgress {
+    const book = record.expand?.book as BooksResponse | undefined;
+    return {
+        book: book ? mapBook(book) : undefined,
+        progressPercent: record.progress_percent,
+        lastPositionSeconds: record.last_position_seconds,
+    };
+}
+
+function mapRunHistory(record: RunHistoryResponse): Run {
+    return {
+        date: record.date,
+        distance: record.distance_km,
+    };
+}
+
+export async function getBooks(): Promise<Book[]> {
+    const records = await pb.collection('books').getFullList({ sort: '-created' });
+    return records.map(mapBook);
+}
+
+export async function getBook(id: string): Promise<Book | null> {
+    try {
+        const record = await pb.collection('books').getOne(id);
+        return mapBook(record);
+    } catch (error) {
+        console.error(`Error fetching book ${id}:`, error);
+        return null;
+    }
+}
+
+export async function getChallenges(): Promise<Challenge[]> {
+    const records = await pb.collection('challenges').getFullList({ expand: 'badge' });
+    return records.map(mapChallenge);
+}
+
+export async function getUserProgress(userId: string): Promise<UserProgress[]> {
+    const records = await pb.collection('user_progress').getFullList({
+        filter: `user.id = "${userId}"`,
+        expand: 'book',
+    });
+    return records.map(mapUserProgress);
+}
+
+export async function getBadges(): Promise<Badge[]> {
+    const records = await pb.collection('badges').getFullList();
+    return records.map(mapBadge);
+}
+
+export async function getUser(userId: string): Promise<User | null> {
+    try {
+        const userRecord = await pb.collection('users').getOne(userId, {
+            expand: 'user_earned_badges_via_user.badge,run_history_via_user',
+        });
+        
+        const earnedBadgesRecords = await pb.collection('user_earned_badges').getFullList({
+            filter: `user.id = "${userId}"`,
+            expand: 'badge'
+        });
+
+        const earnedBadges = earnedBadgesRecords.map(ubr => {
+            const badgeRecord = ubr.expand?.badge as BadgesResponse | undefined;
+            return badgeRecord ? mapBadge(badgeRecord) : null;
+        }).filter((b): b is Badge => b !== null);
+
+        const runHistoryRecords = await pb.collection('run_history').getFullList({
+            filter: `user.id = "${userId}"`,
+            sort: '-date',
+        });
+
+        const runHistory = runHistoryRecords.map(mapRunHistory);
+
+        const allUserProgress = await getUserProgress(userId);
+
+        const stats = {
+            booksFinished: allUserProgress.filter(p => p.progressPercent === 100).length,
+            totalKilometers: runHistory.reduce((sum, run) => sum + run.distance, 0),
+            totalHours: 0, // This would need to be calculated based on run duration if tracked
+            avgPace: "0'00\"/km", // This would also need calculation
+        };
+
+
+        return {
+            id: userRecord.id,
+            name: userRecord.name,
+            avatarUrl: getFileUrl(userRecord, 'avatar', 'https://placehold.co/100x100'),
+            weight_kg: userRecord.weight_kg,
+            height_cm: userRecord.height_cm,
+            stats,
+            badges: earnedBadges,
+            runHistory,
+        };
+    } catch (error) {
+        console.error(`Error fetching user ${userId}:`, error);
+        return null;
+    }
+}
+
+// We will use a mock user for now, as authentication is not yet implemented
+export async function getMockUser(): Promise<User | null> {
+    return getUser(MOCK_USER_ID);
+}
