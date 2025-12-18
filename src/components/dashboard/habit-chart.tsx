@@ -4,13 +4,42 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { cn } from "@/lib/utils";
 import { format, startOfMonth, eachDayOfInterval, getDay, isSameDay } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { useState, useEffect } from "react";
 
 type HabitChartProps = {
   runHistory: { date: string, distance: number }[];
 };
 
 export default function HabitChart({ runHistory }: HabitChartProps) {
-  const today = new Date();
+  const [clientDate, setClientDate] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setClientDate(new Date());
+  }, []);
+
+  if (!clientDate) {
+    // Render a placeholder or null on the server and initial client render
+    const skeletonDays = Array.from({ length: 35 });
+     return (
+        <div>
+            <div className="flex justify-between items-center mb-2">
+                <div className="h-6 w-24 bg-muted rounded-md animate-pulse" />
+            </div>
+            <div className="grid grid-cols-7 gap-1.5">
+                {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(day => (
+                    <div key={day} className="text-xs text-center text-muted-foreground">{day}</div>
+                ))}
+            </div>
+            <div className="grid grid-cols-7 gap-1.5 mt-2">
+                {skeletonDays.map((_, index) => (
+                    <div key={`skeleton-${index}`} className="w-full aspect-square bg-muted/20 rounded-md" />
+                ))}
+            </div>
+        </div>
+    );
+  }
+
+  const today = clientDate;
   const startOfThisMonth = startOfMonth(today);
 
   const daysInMonth = eachDayOfInterval({
