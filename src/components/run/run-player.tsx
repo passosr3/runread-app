@@ -10,12 +10,14 @@ import { Progress } from '@/components/ui/progress';
 import { userProgress } from '@/lib/data';
 import Link from 'next/link';
 import { Card } from '../ui/card';
+import { useRouter } from 'next/navigation';
 
 type RunPlayerProps = {
     book: Book;
 };
 
 export default function RunPlayer({ book }: RunPlayerProps) {
+    const router = useRouter();
     const coverImage = placeholderImages.placeholderImages.find(p => p.id === book.coverImageId);
     
     const initialProgress = useMemo(() => userProgress.find(p => p.bookId === book.id) || { lastPositionSeconds: 0, progressPercent: 0 }, [book.id]);
@@ -58,6 +60,12 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         const minutes = Math.floor(secondsPerKm / 60);
         const seconds = Math.floor(secondsPerKm % 60).toString().padStart(2, '0');
         return `${minutes}'${seconds}"`;
+    };
+
+    const handleFinishRun = () => {
+        // Here you would typically save the run data
+        console.log("Run finished!");
+        router.push('/dashboard');
     };
 
     const bookTimeRemaining = (book.durationMinutes * 60) - audioPosition;
@@ -130,7 +138,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                         <SkipForward className="h-8 w-8"/>
                     </Button>
                 </div>
-                <Button variant="destructive" size="lg" className="w-full">
+                <Button variant="destructive" size="lg" className="w-full" onClick={handleFinishRun}>
                     <Square className="mr-2 h-5 w-5"/>
                     Terminar Corrida
                 </Button>
