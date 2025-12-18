@@ -1,3 +1,64 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-runner",
+      "description": "A person running on a trail at sunset.",
+      "imageUrl": "https://images.unsplash.com/photo-1629818891667-6e3733a00162?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxydW5uZXIlMjBzdW5zZXR8ZW58MHx8fHwxNzY2MDIwNjU3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "runner sunset"
+    },
+    {
+      "id": "book-dune",
+      "description": "Cover for the book Dune.",
+      "imageUrl": "https://images.unsplash.com/photo-1595124028480-cdfd7be7b85d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxkZXNlcnQlMjBwbGFuZXR8ZW58MHx8fHwxNzY1OTE4MDc3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "desert planet"
+    },
+    {
+      "id": "book-atomic-habits",
+      "description": "Cover for the book Atomic Habits.",
+      "imageUrl": "https://images.unsplash.com/photo-1748376289304-1abb3eff8040?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxnZWFycyUyMGFic3RyYWN0fGVufDB8fHx8MTc2NjAyMDY1N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "gears abstract"
+    },
+    {
+      "id": "book-project-hail-mary",
+      "description": "Cover for the book Project Hail Mary.",
+      "imageUrl": "https://images.unsplash.com/photo-1747422337031-d936b035401a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxzcGFjZXNoaXAlMjBzdGFyc3xlbnwwfHx8fDE3NjYwMjA2NTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "spaceship stars"
+    },
+    {
+      "id": "book-sapiens",
+      "description": "Cover for the book Sapiens.",
+      "imageUrl": "https://images.unsplash.com/photo-1603666983457-a3b6776c6184?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxodW1hbiUyMGV2b2x1dGlvbnxlbnwwfHx8fDE3NjYwMjA2NTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "human evolution"
+    },
+    {
+      "id": "book-the-hobbit",
+      "description": "Cover for the book The Hobbit.",
+      "imageUrl": "https://images.unsplash.com/photo-1534447677768-be436bb09401?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxmYW50YXN5JTIwbGFuZHNjYXBlfGVufDB8fHx8MTc2NTk4ODMyMHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fantasy landscape"
+    },
+    {
+      "id": "challenge-sci-fi",
+      "description": "Banner for the Sci-Fi challenge.",
+      "imageUrl": "https://images.unsplash.com/photo-1628317887518-927cdc197cdd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxnYWxheHklMjBuZWJ1bGF8ZW58MHx8fHwxNzY2MDE3NDkxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "galaxy nebula"
+    },
+    {
+      "id": "challenge-self-growth",
+      "description": "Banner for the Self-Growth challenge.",
+      "imageUrl": "https://images.unsplash.com/photo-1585215148712-c6505c99c392?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxtb3VudGFpbiUyMHN1bnJpc2V8ZW58MHx8fHwxNzY2MDAwOTY3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mountain sunrise"
+    },
+    {
+      "id": "challenge-fantasy",
+      "description": "Banner for the Fantasy Journey challenge.",
+      "imageUrl": "https://images.unsplash.com/photo-1728505498967-698def9e63be?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxteXN0aWNhbCUyMGZvcmVzdHxlbnwwfHx8fDE3NjU5OTk0NTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mystical forest"
+    },
+    {
+      "id": "user-avatar",
+      "description": "Avatar for the user.",
+      "imageUrl": "https://images.unsplash.com/photo-1531123414780-f74242c2b052?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8cGVyc29uJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzY1OTczMjUzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "person portrait"
+    }
+  ]
 }
