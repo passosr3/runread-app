@@ -54,19 +54,19 @@ const estimateRunCompletionPrompt = ai.definePrompt({
   name: 'estimateRunCompletionPrompt',
   input: {schema: EstimateRunCompletionInputSchema},
   output: {schema: EstimateRunCompletionOutputSchema},
-  prompt: `You are a running coach and audiobook expert. A user wants to know how long it will take them to finish an audiobook while running.
+  prompt: `Você é um treinador de corrida e especialista em audiolivros. Um usuário quer saber quanto tempo levará para terminar um audiolivro enquanto corre. A resposta deve ser em Português Brasileiro.
 
-Given the following information, calculate the estimated time or distance to complete the audiobook:
+Dadas as seguintes informações, calcule o tempo ou a distância estimados para completar o audiolivro:
 
-Audiobook Duration: {{audiobookDurationMinutes}} minutes
-Running Pace: {{runningPaceMinutesPerKilometer}} minutes per kilometer
-Preferred Output Type: {{preferredOutputType}}
+Duração do Audiolivro: {{audiobookDurationMinutes}} minutos
+Ritmo de Corrida: {{runningPaceMinutesPerKilometer}} minutos por quilômetro
+Tipo de Saída Preferencial: {{preferredOutputType}}
 
-Consider these things. The user wants you to determine the 'estimatedValue'. The value should be a floating point number.
+Considere o seguinte. O usuário quer que você determine o 'estimatedValue'. O valor deve ser um número de ponto flutuante.
 
-If the preferred output type is time, output time in minutes. If the preferred output type is distance, output distance in kilometers.
+Se o tipo de saída preferencial for tempo, retorne o tempo em minutos. Se o tipo de saída preferencial for distância, retorne a distância em quilômetros.
 
-Include a short explanation of your reasoning in the reasoning field.
+Inclua uma breve explicação do seu raciocínio no campo 'reasoning'.
 `,
 });
 

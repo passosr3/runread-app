@@ -19,7 +19,7 @@ export default function InProgressBooks() {
             <CardHeader>
                 <CardTitle className="font-headline flex items-center gap-2">
                     <BookUp className="h-5 w-5 text-primary" />
-                    Books in Progress
+                    Livros em Andamento
                 </CardTitle>
             </CardHeader>
             <CardContent>
@@ -48,7 +48,7 @@ export default function InProgressBooks() {
                                     </div>
                                 </div>
                                 <Link href={`/run/${item.book.id}`}>
-                                    <Button size="sm" variant="outline">Continue</Button>
+                                    <Button size="sm" variant="outline">Continuar</Button>
                                 </Link>
                             </div>
                         )

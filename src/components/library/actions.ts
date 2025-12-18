@@ -8,7 +8,7 @@ export async function getEstimation(input: EstimateRunCompletionInput): Promise<
         const result = await estimateRunCompletion(input);
         return result;
     } catch (error) {
-        console.error("Error in getEstimation server action:", error);
-        throw new Error("Failed to get estimation from AI flow.");
+        console.error("Erro na ação do servidor getEstimation:", error);
+        throw new Error("Falha ao obter a estimativa do fluxo de IA.");
     }
 }

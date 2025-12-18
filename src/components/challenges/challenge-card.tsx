@@ -40,19 +40,19 @@ export default function ChallengeCard({ challenge }: ChallengeCardProps) {
                 <p className="text-muted-foreground">{challenge.description}</p>
                 <div>
                     <div className="flex justify-between items-center mb-1">
-                        <span className="text-sm font-medium">Progress</span>
-                        <span className="text-sm font-medium text-muted-foreground">{booksCompleted} / {challenge.requiredBooks.length} books</span>
+                        <span className="text-sm font-medium">Progresso</span>
+                        <span className="text-sm font-medium text-muted-foreground">{booksCompleted} / {challenge.requiredBooks.length} livros</span>
                     </div>
                     <Progress value={progress} />
                 </div>
                 <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2">
                         {badge && <badge.icon className="h-5 w-5 text-accent" />}
-                        <span className="font-semibold text-accent">{badge?.name || 'Badge Reward'}</span>
+                        <span className="font-semibold text-accent">{badge?.name || 'Recompensa de Emblema'}</span>
                     </div>
                     <Button>
                         <Award className="mr-2 h-4 w-4" />
-                        Join Challenge
+                        Entrar no Desafio
                     </Button>
                 </div>
             </CardContent>

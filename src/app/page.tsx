@@ -10,23 +10,23 @@ const heroImage = placeholderImages.placeholderImages.find(p => p.id === 'hero-r
 const features = [
   {
     icon: <BookOpen className="h-8 w-8 text-primary" />,
-    title: "Vast Audiobook Library",
-    description: "Explore a rich catalog of audiobooks across all genres. Your next favorite story is waiting to be your running partner."
+    title: "Vasta Biblioteca de Audiolivros",
+    description: "Explore um rico catálogo de audiolivros de todos os gêneros. Sua próxima história favorita está esperando para ser sua parceira de corrida."
   },
   {
     icon: <BrainCircuit className="h-8 w-8 text-primary" />,
-    title: "AI-Powered Pace Estimator",
-    description: "Our smart AI calculates exactly how far or how long you need to run to complete your book, tailored to your personal pace."
+    title: "Estimador de Ritmo com IA",
+    description: "Nossa IA inteligente calcula exatamente a distância ou o tempo que você precisa correr para terminar seu livro, adaptado ao seu ritmo pessoal."
   },
   {
     icon: <Dumbbell className="h-8 w-8 text-primary" />,
-    title: "Seamless Progress Sync",
-    description: "Pick up right where you left off. Your running and listening progress is automatically saved and synced."
+    title: "Sincronização de Progresso Contínua",
+    description: "Continue de onde parou. Seu progresso de corrida e audição é salvo e sincronizado automaticamente."
   },
   {
     icon: <Trophy className="h-8 w-8 text-primary" />,
-    title: "Engaging Challenges",
-    description: "Join thematic challenges, complete book series, and earn exclusive badges to showcase on your profile."
+    title: "Desafios Envolventes",
+    description: "Participe de desafios temáticos, complete séries de livros e ganhe emblemas exclusivos para exibir em seu perfil."
   }
 ];
 
@@ -44,7 +44,7 @@ export default function LandingPage() {
           {heroImage && (
             <Image
               src={heroImage.imageUrl}
-              alt="Runner"
+              alt="Corredor"
               fill
               className="object-cover object-center z-0 opacity-20"
               data-ai-hint={heroImage.imageHint}
@@ -55,10 +55,10 @@ export default function LandingPage() {
               <div className="flex flex-col justify-center space-y-4">
                 <div className="space-y-2">
                   <h1 className="text-4xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline text-primary">
-                    Convert Your Miles into Pages
+                    Converta Seus Quilômetros em Páginas
                   </h1>
                   <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    RunWise Audio transforms every run into a productive reading session. Listen to captivating audiobooks, track your progress, and turn your fitness journey into a literary adventure.
+                    RunWise Audio transforma cada corrida em uma sessão de leitura produtiva. Ouça audiolivros cativantes, acompanhe seu progresso e transforme sua jornada fitness em uma aventura literária.
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 min-[400px]:flex-row">
@@ -66,7 +66,7 @@ export default function LandingPage() {
                     href="/dashboard"
                   >
                     <Button size="lg" className="w-full min-[400px]:w-auto">
-                      Get Started
+                      Começar
                     </Button>
                   </Link>
                 </div>
@@ -78,10 +78,10 @@ export default function LandingPage() {
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center">
               <div className="space-y-2">
-                <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm text-muted-foreground">Key Features</div>
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">Finish Books While You Run</h2>
+                <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm text-muted-foreground">Principais Recursos</div>
+                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">Termine Livros Enquanto Corre</h2>
                 <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Our app is designed to make your runs more engaging and productive. Here’s how we do it.
+                  Nosso aplicativo foi projetado para tornar suas corridas mais envolventes e produtivas. Veja como fazemos isso.
                 </p>
               </div>
             </div>
@@ -104,13 +104,13 @@ export default function LandingPage() {
         </section>
       </main>
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
-        <p className="text-xs text-muted-foreground">&copy; 2024 RunWise Audio. All rights reserved.</p>
+        <p className="text-xs text-muted-foreground">&copy; 2024 RunWise Audio. Todos os direitos reservados.</p>
         <nav className="sm:ml-auto flex gap-4 sm:gap-6">
           <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
-            Terms of Service
+            Termos de Serviço
           </Link>
           <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
-            Privacy
+            Privacidade
           </Link>
         </nav>
       </footer>

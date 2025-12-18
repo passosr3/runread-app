@@ -20,8 +20,8 @@ export default function ProfilePage() {
         <div className="p-4 sm:p-6 md:p-8 space-y-8">
             <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold font-headline">Profile & Settings</h1>
-                    <p className="text-muted-foreground">Manage your account and preferences.</p>
+                    <h1 className="text-3xl font-bold font-headline">Perfil & Configurações</h1>
+                    <p className="text-muted-foreground">Gerencie sua conta e preferências.</p>
                 </div>
                 <div className="flex items-center gap-4">
                     {userAvatar && (
@@ -32,41 +32,41 @@ export default function ProfilePage() {
                     )}
                     <div>
                         <h2 className="text-xl font-semibold">{user.name}</h2>
-                        <p className="text-sm text-muted-foreground">Level 5 Runner</p>
+                        <p className="text-sm text-muted-foreground">Corredor Nível 5</p>
                     </div>
                 </div>
             </header>
 
             <Tabs defaultValue="profile" className="w-full">
                 <TabsList className="grid w-full grid-cols-3">
-                    <TabsTrigger value="profile">Profile</TabsTrigger>
-                    <TabsTrigger value="goals">Goals</TabsTrigger>
-                    <TabsTrigger value="integrations">Integrations</TabsTrigger>
+                    <TabsTrigger value="profile">Perfil</TabsTrigger>
+                    <TabsTrigger value="goals">Metas</TabsTrigger>
+                    <TabsTrigger value="integrations">Integrações</TabsTrigger>
                 </TabsList>
                 <TabsContent value="profile" className="mt-6">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Personal Information</CardTitle>
-                            <CardDescription>Update your personal details here.</CardDescription>
+                            <CardTitle>Informações Pessoais</CardTitle>
+                            <CardDescription>Atualize seus dados pessoais aqui.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
                              <div className="space-y-2">
-                                <Label htmlFor="name">Name</Label>
+                                <Label htmlFor="name">Nome</Label>
                                 <Input id="name" defaultValue={user.name} />
                             </div>
                              <div className="grid sm:grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="weight">Weight (kg)</Label>
+                                    <Label htmlFor="weight">Peso (kg)</Label>
                                     <Input id="weight" defaultValue="75" />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="height">Height (cm)</Label>
+                                    <Label htmlFor="height">Altura (cm)</Label>
                                     <Input id="height" defaultValue="180" />
                                 </div>
                             </div>
                             <Button>
                                 <Save className="mr-2 h-4 w-4" />
-                                Save Changes
+                                Salvar Alterações
                             </Button>
                         </CardContent>
                     </Card>
@@ -74,21 +74,21 @@ export default function ProfilePage() {
                 <TabsContent value="goals" className="mt-6">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Weekly Goals</CardTitle>
-                            <CardDescription>Set your weekly running and reading goals to stay motivated.</CardDescription>
+                            <CardTitle>Metas Semanais</CardTitle>
+                            <CardDescription>Defina suas metas semanais de corrida e leitura para se manter motivado.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div className="space-y-2">
-                                <Label htmlFor="km-goal">Kilometer Goal</Label>
+                                <Label htmlFor="km-goal">Meta de Quilômetros</Label>
                                 <Input id="km-goal" type="number" defaultValue="40" />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="book-goal">Book Goal</Label>
+                                <Label htmlFor="book-goal">Meta de Livros</Label>
                                 <Input id="book-goal" type="number" defaultValue="1" />
                             </div>
                              <Button>
                                 <Save className="mr-2 h-4 w-4" />
-                                Save Goals
+                                Salvar Metas
                             </Button>
                         </CardContent>
                     </Card>
@@ -96,8 +96,8 @@ export default function ProfilePage() {
                 <TabsContent value="integrations" className="mt-6">
                     <Card>
                         <CardHeader>
-                            <CardTitle>App Integrations</CardTitle>
-                            <CardDescription>Connect with your favorite fitness apps to sync your running data.</CardDescription>
+                            <CardTitle>Integrações de Apps</CardTitle>
+                            <CardDescription>Conecte-se com seus aplicativos de fitness favoritos para sincronizar seus dados de corrida.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <Card className="p-4 flex items-center justify-between">

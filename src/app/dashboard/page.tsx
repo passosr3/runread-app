@@ -9,49 +9,49 @@ export default function DashboardPage() {
     return (
         <div className="p-4 sm:p-6 md:p-8 space-y-8">
             <header>
-                <h1 className="text-3xl font-bold font-headline">Welcome back, {user.name}!</h1>
-                <p className="text-muted-foreground">Here's your progress. Keep up the great work!</p>
+                <h1 className="text-3xl font-bold font-headline">Bem-vindo de volta, {user.name}!</h1>
+                <p className="text-muted-foreground">Aqui está o seu progresso. Continue com o ótimo trabalho!</p>
             </header>
 
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Books Finished</CardTitle>
+                        <CardTitle className="text-sm font-medium">Livros Concluídos</CardTitle>
                         <BookCheck className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{user.stats.booksFinished}</div>
-                        <p className="text-xs text-muted-foreground">out of 5 in progress</p>
+                        <p className="text-xs text-muted-foreground">de 5 em andamento</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Kilometers</CardTitle>
+                        <CardTitle className="text-sm font-medium">Quilômetros Totais</CardTitle>
                         <Gauge className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{user.stats.totalKilometers} km</div>
-                        <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+                        <p className="text-xs text-muted-foreground">+20.1% do último mês</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Hours</CardTitle>
+                        <CardTitle className="text-sm font-medium">Horas Totais</CardTitle>
                         <Clock className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{user.stats.totalHours} h</div>
-                        <p className="text-xs text-muted-foreground">+12.2% from last month</p>
+                        <p className="text-xs text-muted-foreground">+12.2% do último mês</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Average Pace</CardTitle>
+                        <CardTitle className="text-sm font-medium">Ritmo Médio</CardTitle>
                         <Trophy className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{user.stats.avgPace}</div>
-                        <p className="text-xs text-muted-foreground">Your current average</p>
+                        <p className="text-xs text-muted-foreground">Sua média atual</p>
                     </CardContent>
                 </Card>
             </div>
@@ -62,7 +62,7 @@ export default function DashboardPage() {
                         <CardHeader>
                             <CardTitle className="font-headline flex items-center gap-2">
                                 <Calendar className="h-5 w-5 text-primary" />
-                                Running Habits
+                                Hábitos de Corrida
                             </CardTitle>
                         </CardHeader>
                         <CardContent>

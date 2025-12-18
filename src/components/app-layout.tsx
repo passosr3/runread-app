@@ -8,10 +8,10 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 
 const navItems = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/library", label: "Library", icon: BookOpen },
-    { href: "/challenges", label: "Challenges", icon: Trophy },
-    { href: "/profile", label: "Profile", icon: User },
+    { href: "/dashboard", label: "Painel", icon: LayoutDashboard },
+    { href: "/library", label: "Biblioteca", icon: BookOpen },
+    { href: "/challenges", label: "Desafios", icon: Trophy },
+    { href: "/profile", label: "Perfil", icon: User },
 ]
 
 export function AppLayout({ children }: { children: React.ReactNode }) {

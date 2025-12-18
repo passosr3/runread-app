@@ -18,7 +18,7 @@ type RunPlayerProps = {
 export default function RunPlayer({ book }: RunPlayerProps) {
     const coverImage = placeholderImages.placeholderImages.find(p => p.id === book.coverImageId);
     
-    const initialProgress = useMemo(() => userProgress.find(p => p.book.id === book.id) || { lastPositionSeconds: 0, progressPercent: 0 }, [book.id]);
+    const initialProgress = useMemo(() => userProgress.find(p => p.bookId === book.id) || { lastPositionSeconds: 0, progressPercent: 0 }, [book.id]);
 
     const [isPlaying, setIsPlaying] = useState(true);
     const [elapsedTime, setElapsedTime] = useState(0); // in seconds
@@ -89,16 +89,16 @@ export default function RunPlayer({ book }: RunPlayerProps) {
 
             <main className="relative z-10 flex flex-col items-center gap-8 my-8">
                 <div className="text-center">
-                    <p className="text-muted-foreground">Time</p>
+                    <p className="text-muted-foreground">Tempo</p>
                     <p className="text-7xl sm:text-8xl font-bold font-mono tracking-tighter">{formatTime(elapsedTime)}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-8 text-center w-full max-w-sm">
                     <div>
-                        <p className="text-muted-foreground">Distance</p>
+                        <p className="text-muted-foreground">Distância</p>
                         <p className="text-4xl font-bold font-mono">{distance.toFixed(2)} <span className="text-xl">km</span></p>
                     </div>
                     <div>
-                        <p className="text-muted-foreground">Pace</p>
+                        <p className="text-muted-foreground">Ritmo</p>
                         <p className="text-4xl font-bold font-mono">{formatPace(currentPace)} <span className="text-xl">/km</span></p>
                     </div>
                 </div>
@@ -108,8 +108,8 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                 <Card className="bg-white/5 border-white/10 p-4">
                     <div className="space-y-2">
                         <div className="flex justify-between items-center text-xs text-muted-foreground">
-                            <span>Book Progress</span>
-                            <span>{formatTime(bookTimeRemaining)} remaining</span>
+                            <span>Progresso do Livro</span>
+                            <span>{formatTime(bookTimeRemaining)} restantes</span>
                         </div>
                         <Progress value={audioProgressPercent} className="h-2"/>
                     </div>
@@ -132,7 +132,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                 </div>
                 <Button variant="destructive" size="lg" className="w-full">
                     <Square className="mr-2 h-5 w-5"/>
-                    End Run
+                    Terminar Corrida
                 </Button>
             </footer>
         </div>

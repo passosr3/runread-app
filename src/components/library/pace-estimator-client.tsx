@@ -15,7 +15,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { EstimateRunCompletionOutput } from "@/ai/flows/estimate-run-completion";
 
 const formSchema = z.object({
-  runningPaceMinutes: z.coerce.number().min(1, "Pace must be greater than 0."),
+  runningPaceMinutes: z.coerce.number().min(1, "O ritmo deve ser maior que 0."),
   runningPaceSeconds: z.coerce.number().min(0).max(59),
   preferredOutputType: z.enum(["time", "distance"]),
 });
@@ -53,7 +53,7 @@ export default function PaceEstimatorClient({ bookDurationMinutes }: PaceEstimat
         });
         setEstimation(result);
     } catch (e) {
-        setError("An error occurred while getting the estimation. Please try again.");
+        setError("Ocorreu um erro ao obter a estimativa. Por favor, tente novamente.");
     } finally {
         setIsLoading(false);
     }
@@ -65,7 +65,7 @@ export default function PaceEstimatorClient({ bookDurationMinutes }: PaceEstimat
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <div className="grid sm:grid-cols-2 gap-4">
                     <FormItem>
-                        <FormLabel>Your Average Pace (/km)</FormLabel>
+                        <FormLabel>Seu Ritmo Médio (/km)</FormLabel>
                         <div className="flex items-center gap-2">
                             <FormField
                                 control={form.control}
@@ -99,7 +99,7 @@ export default function PaceEstimatorClient({ bookDurationMinutes }: PaceEstimat
                         name="preferredOutputType"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Get Estimate In</FormLabel>
+                                <FormLabel>Obter Estimativa Em</FormLabel>
                                 <FormControl>
                                     <RadioGroup
                                         onValueChange={field.onChange}
@@ -108,11 +108,11 @@ export default function PaceEstimatorClient({ bookDurationMinutes }: PaceEstimat
                                     >
                                         <FormItem className="flex items-center space-x-2 space-y-0">
                                             <FormControl><RadioGroupItem value="distance" /></FormControl>
-                                            <FormLabel className="font-normal">Distance (km)</FormLabel>
+                                            <FormLabel className="font-normal">Distância (km)</FormLabel>
                                         </FormItem>
                                         <FormItem className="flex items-center space-x-2 space-y-0">
                                             <FormControl><RadioGroupItem value="time" /></FormControl>
-                                            <FormLabel className="font-normal">Time (min)</FormLabel>
+                                            <FormLabel className="font-normal">Tempo (min)</FormLabel>
                                         </FormItem>
                                     </RadioGroup>
                                 </FormControl>
@@ -122,7 +122,7 @@ export default function PaceEstimatorClient({ bookDurationMinutes }: PaceEstimat
                 </div>
                 <Button type="submit" disabled={isLoading}>
                     {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <WandSparkles className="mr-2 h-4 w-4" />}
-                    Calculate
+                    Calcular
                 </Button>
             </form>
         </Form>
@@ -130,12 +130,12 @@ export default function PaceEstimatorClient({ bookDurationMinutes }: PaceEstimat
             <Alert className="mt-6 border-primary bg-primary/10">
                 <AlertTitle className="font-headline flex items-center gap-2">
                     <WandSparkles className="h-5 w-5 text-primary" />
-                    AI Estimation Result
+                    Resultado da Estimativa (IA)
                 </AlertTitle>
                 <AlertDescription>
                     <p className="text-2xl font-bold my-2 text-primary">
                         {estimation.estimatedValue.toFixed(1)}{" "}
-                        <span className="text-lg font-medium">{estimation.outputType === 'distance' ? 'km' : 'minutes'}</span>
+                        <span className="text-lg font-medium">{estimation.outputType === 'distance' ? 'km' : 'minutos'}</span>
                     </p>
                     <p className="text-sm text-muted-foreground">{estimation.reasoning}</p>
                 </AlertDescription>
@@ -143,7 +143,7 @@ export default function PaceEstimatorClient({ bookDurationMinutes }: PaceEstimat
         )}
         {error && (
             <Alert variant="destructive" className="mt-6">
-                <AlertTitle>Error</AlertTitle>
+                <AlertTitle>Erro</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
             </Alert>
         )}

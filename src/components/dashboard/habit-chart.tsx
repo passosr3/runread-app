@@ -3,6 +3,7 @@
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { format, startOfMonth, eachDayOfInterval, getDay, isSameDay } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 type HabitChartProps = {
   runHistory: { date: string, distance: number }[];
@@ -34,10 +35,10 @@ export default function HabitChart({ runHistory }: HabitChartProps) {
     <TooltipProvider>
       <div>
         <div className="flex justify-between items-center mb-2">
-          <h4 className="font-semibold">{format(today, 'MMMM yyyy')}</h4>
+          <h4 className="font-semibold capitalize">{format(today, 'MMMM yyyy', { locale: ptBR })}</h4>
         </div>
         <div className="grid grid-cols-7 gap-1.5">
-          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+          {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(day => (
             <div key={day} className="text-xs text-center text-muted-foreground">{day}</div>
           ))}
         </div>
@@ -59,8 +60,8 @@ export default function HabitChart({ runHistory }: HabitChartProps) {
                   />
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>{format(day, 'MMMM d, yyyy')}</p>
-                  {distance !== undefined && <p>Ran {distance} km</p>}
+                  <p>{format(day, "d 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
+                  {distance !== undefined && <p>Correu {distance} km</p>}
                 </TooltipContent>
               </Tooltip>
             );

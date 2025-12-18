@@ -34,7 +34,7 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
                      <Link href={`/run/${book.id}`} className="w-full">
                         <Button size="lg" className="w-full mt-6">
                             <Zap className="mr-2 h-5 w-5" />
-                            Run this Book
+                            Correr com este Livro
                         </Button>
                     </Link>
                 </div>
@@ -42,7 +42,7 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
                     <div>
                         <Badge variant="secondary" className="mb-2">{book.genre}</Badge>
                         <h1 className="text-4xl font-bold font-headline">{book.title}</h1>
-                        <p className="text-xl text-muted-foreground mt-1">by {book.author}</p>
+                        <p className="text-xl text-muted-foreground mt-1">por {book.author}</p>
                     </div>
                     
                     <div className="flex items-center gap-6 text-sm">
@@ -57,7 +57,7 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
                     </div>
 
                     <div>
-                        <h2 className="text-2xl font-headline font-semibold mb-2">Synopsis</h2>
+                        <h2 className="text-2xl font-headline font-semibold mb-2">Sinopse</h2>
                         <p className="text-muted-foreground leading-relaxed">{book.synopsis}</p>
                     </div>
                     

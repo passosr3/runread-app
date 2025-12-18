@@ -12,10 +12,10 @@ export default function PaceEstimator({ bookDurationMinutes }: PaceEstimatorProp
             <CardHeader>
                 <CardTitle className="font-headline flex items-center gap-2">
                     <BrainCircuit className="h-5 w-5 text-primary" />
-                    Estimate Your Run
+                    Estime Sua Corrida
                 </CardTitle>
                 <CardDescription>
-                    Use our AI tool to see how long it'll take to finish this book on your run.
+                    Use nossa ferramenta de IA para ver quanto tempo levará para terminar este livro em sua corrida.
                 </CardDescription>
             </CardHeader>
             <CardContent>
