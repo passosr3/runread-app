@@ -25,9 +25,9 @@ type FormValues = {
     title: string;
     author: string;
     description: string;
-    cover?: FileList;
-    audioFiles?: FileList;
-    durationSec?: number;
+    cover: FileList;
+    audioFiles: FileList;
+    durationSec: number;
 };
 
 type BookFormProps = {
@@ -98,12 +98,9 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
         formData.append('title', data.title);
         formData.append('author', data.author);
         formData.append('description', data.description);
+        formData.append('durationSec', (data.durationSec || 0).toString());
         
-        if (data.durationSec) {
-          formData.append('durationSec', data.durationSec.toString());
-        }
-        
-        if (data.cover && data.cover.length > 0) {
+        if (data.cover?.[0]) {
             formData.append('cover', data.cover[0]);
         }
         
@@ -130,7 +127,7 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
             reset();
             onSuccess();
         } catch (error) {
-            console.error(error);
+            console.error("Caught error in form submission:", error);
             toast({
                 title: "Erro!",
                 description: `Não foi possível ${bookToEdit ? 'atualizar' : 'criar'} o livro. Verifique as permissões no PocketBase.`,
@@ -161,8 +158,8 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
             <div className="grid sm:grid-cols-2 gap-4">
                  <div className="space-y-2">
                     <Label htmlFor="book-cover">Capa do Livro</Label>
-                    <Input id="book-cover" type="file" accept="image/*" {...register("cover", { required: !bookToEdit })} />
-                    {!bookToEdit && errors.cover && <p className="text-sm text-destructive">A capa é obrigatória para novos livros</p>}
+                    <Input id="book-cover" type="file" accept="image/*" {...register("cover", { required: !bookToEdit ? "A capa é obrigatória para novos livros" : false })} />
+                    {errors.cover && <p className="text-sm text-destructive">{errors.cover.message}</p>}
                 </div>
                 <div className="space-y-2">
                     <Label htmlFor="book-audio">Arquivos de Áudio</Label>
