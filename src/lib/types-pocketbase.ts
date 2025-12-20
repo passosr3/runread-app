@@ -48,7 +48,7 @@ export type BadgesRecord = {
 export type BooksRecord = {
 	title: string
 	author: string
-	synopsis: string
+	description: string
 	cover: string
 	audioFiles?: string[]
 	durationSec: number

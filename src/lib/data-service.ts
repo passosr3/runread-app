@@ -20,7 +20,7 @@ function mapBook(record: BooksResponse): Book {
         title: record.title,
         author: record.author,
         coverImageUrl: getFileUrl(record, 'cover'),
-        synopsis: record.synopsis,
+        synopsis: record.description, // Corrigido de synopsis para description
         durationMinutes: (record.durationSec || 0) / 60,
         audioUrls: audioUrls,
     };

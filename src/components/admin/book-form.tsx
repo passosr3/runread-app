@@ -97,7 +97,7 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
         const formData = new FormData();
         formData.append('title', data.title);
         formData.append('author', data.author);
-        formData.append('synopsis', data.synopsis);
+        formData.append('description', data.synopsis); // Corrigido de synopsis para description
         formData.append('durationSec', data.durationSec.toString());
         
         if (data.cover && data.cover.length > 0) {
@@ -106,7 +106,7 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
         
         if (data.audioFiles && data.audioFiles.length > 0) {
             for (let i = 0; i < data.audioFiles.length; i++) {
-                formData.append('audioFiles', data.audioFiles[i]);
+                formData.append('audioFiles', data.audioFiles[i]); // Corrigido para 'audioFiles'
             }
         }
 
