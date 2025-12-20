@@ -169,7 +169,7 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
              <div className="space-y-2">
                 <Label htmlFor="book-duration">Duração (em segundos)</Label>
                 <div className="relative">
-                    <Input id="book-duration" type="number" placeholder="Calculado automaticamente..." {...register("durationSec", { required: "Duração é obrigatória", valueAsNumber: true })} readOnly={isCalculating || (watch('audioFiles') && watch('audioFiles')?.length > 0)} />
+                    <Input id="book-duration" type="number" placeholder="Calculado automaticamente..." {...register("durationSec", { valueAsNumber: true })} readOnly={isCalculating || (watch('audioFiles') && watch('audioFiles')?.length > 0)} />
                     {isCalculating && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin" />}
                 </div>
                 {errors.durationSec && <p className="text-sm text-destructive">{errors.durationSec.message}</p>}

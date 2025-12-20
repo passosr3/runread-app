@@ -51,15 +51,16 @@ export type BooksRecord = {
 	description: string
 	cover: string
 	audioFiles?: string[]
-	durationSec: number
+	durationSec?: number
 }
 
 export type ChallengesRecord = {
 	title: string
 	description: string
-	image?: string
-	required_books?: RecordIdString[]
-	badge: RecordIdString
+    goalType?: "distance_km" | "duration_min" | "sessions"
+	goalValue?: number
+	isActive?: boolean
+	badge?: RecordIdString
 }
 
 export type RunsRecord = {
@@ -74,8 +75,8 @@ export type RunsRecord = {
 export type UserProgressRecord = {
 	user: RecordIdString
 	book: RecordIdString
-	progress_percent: number
-	last_position_seconds: number
+	progress_percent?: number
+	last_position_seconds?: number
 }
 
 export type UsersRecord = {
