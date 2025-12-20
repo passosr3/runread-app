@@ -37,73 +37,53 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     
     // --- Audio State ---
     const audioRef = useRef<HTMLAudioElement>(null);
-    const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
-    const [audioPosition, setAudioPosition] = useState(0); // Cumulative seconds across all tracks
-
+    const [audioPosition, setAudioPosition] = useState(0); // Current playback time in seconds
+    
     const bookTotalSeconds = book.durationMinutes * 60;
     const audioProgressPercent = bookTotalSeconds > 0 ? (audioPosition / bookTotalSeconds) * 100 : 0;
     
     const [bookTimeRemaining, setBookTimeRemaining] = useState(bookTotalSeconds);
 
-    // Fetch initial progress
+    // Fetch initial progress and set up audio
     useEffect(() => {
-        async function fetchProgress() {
+        async function fetchProgressAndSetupAudio() {
             if (!userId) {
                 setIsLoading(false);
                 return;
-            };
+            }
+            if (!audioRef.current) return;
+
+            // Use the first audio URL. This implementation assumes one audio file per book.
+            if (book.audioUrls.length > 0) {
+                audioRef.current.src = book.audioUrls[0];
+            }
 
             try {
                 const progressRecords = await pb.collection('user_progress').getFullList({
                     filter: `user.id = "${userId}" && book.id = "${book.id}"`
                 });
 
-                let savedPosition = 0;
                 if (progressRecords.length > 0) {
                     const record = progressRecords[0];
                     setProgressRecordId(record.id);
-                    savedPosition = record.last_position_seconds || 0;
+                    const savedPosition = record.last_position_seconds || 0;
+                    
+                    // Set the starting position for the audio element
+                    audioRef.current.currentTime = savedPosition;
                     setAudioPosition(savedPosition);
-                }
-
-                // Determine which track and what time to start from
-                let cumulativeDuration = 0;
-                let trackFound = false;
-                // Assuming average duration per track if individual ones aren't stored
-                const avgTrackDuration = bookTotalSeconds / book.audioUrls.length;
-
-                for (let i = 0; i < book.audioUrls.length; i++) {
-                    const trackDuration = avgTrackDuration; // Use approximation
-                    if (savedPosition < cumulativeDuration + trackDuration) {
-                        setCurrentTrackIndex(i);
-                        if (audioRef.current) {
-                           audioRef.current.src = book.audioUrls[i];
-                           audioRef.current.currentTime = savedPosition - cumulativeDuration;
-                        }
-                        trackFound = true;
-                        break;
-                    }
-                    cumulativeDuration += trackDuration;
-                }
-                 if (!trackFound && book.audioUrls.length > 0) {
-                    // Fallback to first track if something goes wrong
-                    setCurrentTrackIndex(0);
-                    if (audioRef.current) {
-                        audioRef.current.src = book.audioUrls[0];
-                        audioRef.current.currentTime = 0;
-                    }
+                    setBookTimeRemaining(bookTotalSeconds - savedPosition);
+                } else {
+                    setBookTimeRemaining(bookTotalSeconds);
                 }
 
             } catch (error) {
                 console.warn("Could not fetch user progress (might be a new book)", error);
-                 if (audioRef.current && book.audioUrls.length > 0) {
-                    audioRef.current.src = book.audioUrls[0];
-                }
+                setBookTimeRemaining(bookTotalSeconds);
             } finally {
                 setIsLoading(false);
             }
         }
-        fetchProgress();
+        fetchProgressAndSetupAudio();
     }, [book.id, userId, book.audioUrls, bookTotalSeconds]);
     
     // Countdown timer
@@ -120,7 +100,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     }, [runState, countdown]);
 
 
-    // Main run timer and audio sync
+    // Main run timer
     useEffect(() => {
         let interval: NodeJS.Timeout | null = null;
         
@@ -146,21 +126,12 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         if (!audio) return;
 
         const handleTimeUpdate = () => {
-            let baseTime = 0;
-            const avgDuration = bookTotalSeconds / book.audioUrls.length;
-            baseTime = currentTrackIndex * avgDuration;
-            
-            const currentTotalPosition = baseTime + audio.currentTime;
-            setAudioPosition(currentTotalPosition);
-            setBookTimeRemaining(bookTotalSeconds - currentTotalPosition);
+            setAudioPosition(audio.currentTime);
+            setBookTimeRemaining(bookTotalSeconds - audio.currentTime);
         };
 
         const handleEnded = () => {
-            if (currentTrackIndex < book.audioUrls.length - 1) {
-                setCurrentTrackIndex(prev => prev + 1);
-            } else {
-                setRunState('paused'); 
-            }
+           setRunState('paused'); // Pause run when audio ends
         };
 
         audio.addEventListener('timeupdate', handleTimeUpdate);
@@ -170,33 +141,15 @@ export default function RunPlayer({ book }: RunPlayerProps) {
             audio.removeEventListener('timeupdate', handleTimeUpdate);
             audio.removeEventListener('ended', handleEnded);
         };
-    }, [currentTrackIndex, book.audioUrls.length, bookTotalSeconds]);
-
-    // Effect to change audio source when track index changes
-     useEffect(() => {
-        if (audioRef.current && book.audioUrls[currentTrackIndex]) {
-            // Only change src if it's different to prevent reloads
-            const currentSrc = audioRef.current.currentSrc;
-            const newSrc = book.audioUrls[currentTrackIndex];
-            if (currentSrc !== newSrc) {
-                 audioRef.current.src = newSrc;
-            }
-            
-            if(runState === 'running') {
-                audioRef.current.play().catch(e => console.error("Audio play failed on track change:", e));
-            }
-        }
-    }, [currentTrackIndex, book.audioUrls, runState]);
+    }, [bookTotalSeconds]);
 
 
     const handleSeek = (seconds: number) => {
-        const newPosition = Math.max(0, Math.min(bookTotalSeconds, audioPosition + seconds));
-        // This is a simplified seek; it doesn't cross track boundaries.
-        // A more complex implementation would be needed for that.
         if (audioRef.current) {
-            audioRef.current.currentTime = Math.max(0, audioRef.current.currentTime + seconds);
+            const newPosition = Math.max(0, Math.min(bookTotalSeconds, audioRef.current.currentTime + seconds));
+            audioRef.current.currentTime = newPosition;
+            // The timeupdate event will handle state updates
         }
-        setAudioPosition(newPosition);
     };
 
     const formatTime = (seconds: number) => {
@@ -217,6 +170,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         if (!userId || !startTime) return;
         setRunState('saving');
         
+        const finalAudioPosition = audioRef.current?.currentTime || audioPosition;
         audioRef.current?.pause();
         const endTime = new Date();
 
@@ -232,12 +186,12 @@ export default function RunPlayer({ book }: RunPlayerProps) {
             });
 
             // 2. Update User Progress
-            const finalProgressPercent = Math.min(100, (audioPosition / bookTotalSeconds) * 100);
+            const finalProgressPercent = Math.min(100, (finalAudioPosition / bookTotalSeconds) * 100);
             const data = {
                 user: userId,
                 book: book.id,
                 progress_percent: finalProgressPercent,
-                last_position_seconds: audioPosition,
+                last_position_seconds: finalAudioPosition,
             };
 
             if (progressRecordId) {
@@ -293,7 +247,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     return (
         <div className="relative min-h-screen w-full flex flex-col items-center justify-between text-white p-4 sm:p-6 md:p-8">
             {/* Hidden Audio Player */}
-            <audio ref={audioRef} />
+            <audio ref={audioRef} preload="auto" />
 
             <Image
                 src={book.coverImageUrl}
@@ -390,5 +344,3 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         </div>
     )
 }
-
-    
