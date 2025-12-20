@@ -35,7 +35,9 @@ export type Challenge = {
 
 export type Run = {
   date: string,
-  distance: number 
+  distance: number,
+  startedAt?: string,
+  endedAt?: string,
 }
 
 export type User = {
@@ -46,12 +48,14 @@ export type User = {
   height_cm?: number;
   stats: {
     booksFinished: number;
+    booksInProgress: number;
     totalKilometers: number;
     totalHours: number;
     avgPace: string;
   };
   badges: Badge[];
   runHistory: Run[];
+  progress: UserProgress[];
 };
 
 

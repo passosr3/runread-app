@@ -19,8 +19,8 @@ export default function PaceEstimator({ bookDurationMinutes }: PaceEstimatorProp
 
     return (
         <Card className="bg-muted/30">
-            <CardHeader>
-                <CardTitle className="font-headline flex items-center gap-2">
+            <CardHeader className="pb-4">
+                <CardTitle className="font-headline flex items-center gap-2 text-lg">
                     <BrainCircuit className="h-5 w-5 text-primary" />
                     Termine este livro correndo
                 </CardTitle>
@@ -28,22 +28,22 @@ export default function PaceEstimator({ bookDurationMinutes }: PaceEstimatorProp
                     Para terminar este audiolivro de <strong>{bookDurationHours} horas</strong>, você precisaria de:
                 </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-                <div className="p-4 rounded-lg bg-primary/10 border border-primary/20 text-center">
+            <CardContent className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-lg bg-background/50 text-center">
                     <div className="flex items-center justify-center gap-2 text-primary">
-                        <Rabbit className="h-6 w-6" />
-                        <h3 className="text-xl font-semibold font-headline">Correndo</h3>
+                        <Rabbit className="h-5 w-5" />
+                        <h3 className="font-semibold font-headline">Correndo</h3>
                     </div>
-                    <p className="text-4xl font-bold text-primary mt-2">{runningDistance.toFixed(1)} km</p>
-                    <p className="text-sm text-muted-foreground">(a um ritmo médio de {runningPaceMinPerKm} min/km)</p>
+                    <p className="text-2xl font-bold mt-1">{runningDistance.toFixed(1)} km</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{runningPaceMinPerKm} min/km</p>
                 </div>
-                 <div className="p-4 rounded-lg bg-primary/10 border border-primary/20 text-center">
+                 <div className="p-4 rounded-lg bg-background/50 text-center">
                     <div className="flex items-center justify-center gap-2 text-primary">
-                        <Footprints className="h-6 w-6" />
-                        <h3 className="text-xl font-semibold font-headline">Caminhando</h3>
+                        <Footprints className="h-5 w-5" />
+                        <h3 className="font-semibold font-headline">Caminhando</h3>
                     </div>
-                    <p className="text-4xl font-bold text-primary mt-2">{walkingDistance.toFixed(1)} km</p>
-                    <p className="text-sm text-muted-foreground">(a um ritmo médio de {walkingPaceMinPerKm} min/km)</p>
+                    <p className="text-2xl font-bold mt-1">{walkingDistance.toFixed(1)} km</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{walkingPaceMinPerKm} min/km</p>
                 </div>
             </CardContent>
         </Card>

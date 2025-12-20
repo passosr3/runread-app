@@ -1,6 +1,6 @@
 'use client'
 
-import { getBook, getUserProgress } from "@/lib/data-service";
+import { getBook } from "@/lib/data-service";
 import { notFound } from "next/navigation";
 import Image from 'next/image';
 import { Badge } from "@/components/ui/badge";
@@ -24,16 +24,17 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
             const fetchedBook = await getBook(params.id);
             if (fetchedBook) {
                 setBook(fetchedBook);
-                if (user) {
-                    const allProgress = await getUserProgress(user.id);
-                    const bookProgress = allProgress.find(p => p.book?.id === fetchedBook.id);
+                if (user?.progress) {
+                    const bookProgress = user.progress.find(p => p.book?.id === fetchedBook.id);
                     setProgress(bookProgress || null);
                 }
             }
             setLoading(false);
         }
 
-        loadBookData();
+        if (user) {
+            loadBookData();
+        }
     }, [params.id, user]);
 
     if (loading) {
@@ -49,15 +50,9 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
     }
 
     const getStatusBadge = () => {
-        if (!progress || progress.progressPercent === 0) {
-            return (
-                <Badge variant="secondary" className="bg-blue-500/10 text-blue-400 border-blue-500/20">
-                    <PlayCircle className="mr-1.5 h-4 w-4" />
-                    Não iniciado
-                </Badge>
-            )
-        }
-        if (progress.progressPercent >= 100) {
+        const percent = progress?.progressPercent || 0;
+        
+        if (percent >= 100) {
             return (
                 <Badge variant="secondary" className="bg-green-500/10 text-green-400 border-green-500/20">
                     <CheckCircle2 className="mr-1.5 h-4 w-4" />
@@ -65,9 +60,17 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
                 </Badge>
             )
         }
+        if (percent > 0) {
+             return (
+                 <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">
+                    {percent.toFixed(0)}% em andamento
+                </Badge>
+            )
+        }
         return (
-             <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">
-                {progress.progressPercent.toFixed(0)}% em andamento
+            <Badge variant="secondary" className="bg-blue-500/10 text-blue-400 border-blue-500/20">
+                <PlayCircle className="mr-1.5 h-4 w-4" />
+                Não iniciado
             </Badge>
         )
     }

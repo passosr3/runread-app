@@ -15,9 +15,9 @@ function mapBook(record: BooksResponse): Book {
         title: record.title,
         author: record.author,
         coverImageUrl: getFileUrl(record, 'cover', 'https://placehold.co/300x450'),
-        synopsis: record.description, // Mapped from description
+        synopsis: record.description,
         genre: record.genre,
-        durationMinutes: (record.durationSec || 0) / 60, // Converted from seconds
+        durationMinutes: (record.durationSec || 0) / 60,
         rating: record.rating,
     };
 }
@@ -37,7 +37,7 @@ function mapChallenge(record: ChallengesResponse): Challenge {
 function mapBadge(record: BadgesResponse): Badge {
     return {
         id: record.id,
-        name: record.title, // Mapped from title
+        name: record.title,
         iconUrl: getFileUrl(record, 'icon'),
     };
 }
@@ -54,7 +54,7 @@ function mapUserProgress(record: UserProgressResponse): UserProgress {
 
 function mapRunHistory(record: RunsResponse): Run {
     return {
-        date: record.endedAt, // Use endedAt for the date of the run
+        date: record.endedAt,
         distance: record.distanceKm,
     };
 }
@@ -105,7 +105,7 @@ export async function getUserProgress(userId: string): Promise<UserProgress[]> {
 
 async function getEarnedBadges(userId: string): Promise<Badge[]> {
     // This logic needs to be based on completed challenges.
-    // For now, we'll keep it simple and return an empty array as 'user_earned_badges' does not exist.
+    // For now, we'll keep it simple and return an empty array.
     return [];
 }
 
@@ -125,13 +125,22 @@ async function getRunHistory(userId: string): Promise<Run[]> {
 
 function getUserStats(runHistory: Run[], allUserProgress: UserProgress[]) {
     try {
-        const booksFinished = allUserProgress.filter(p => p.progressPercent === 100).length;
+        const booksFinished = allUserProgress.filter(p => p.progressPercent >= 100).length;
+        const booksInProgress = allUserProgress.filter(p => p.progressPercent > 0 && p.progressPercent < 100).length;
+
         const totalKilometers = runHistory.reduce((sum, run) => sum + run.distance, 0);
+
+        const totalDurationSeconds = runHistory.reduce((total, run) => {
+            if (run.startedAt && run.endedAt) {
+                const start = new Date(run.startedAt);
+                const end = new Date(run.endedAt);
+                return total + (end.getTime() - start.getTime()) / 1000;
+            }
+            return total;
+        }, 0);
         
-        // These are simplified as we don't have duration in the `runs` collection from the screenshot.
-        const totalHours = runHistory.reduce((sum, run) => sum + (run.distance / 10), 0); // Assuming avg 10km/h
-        const totalDurationSeconds = runHistory.reduce((sum, run) => sum + (run.distance * 6 * 60), 0); // Assuming avg 6min/km
-        
+        const totalHours = totalDurationSeconds / 3600;
+
         const avgPaceSecondsPerKm = totalKilometers > 0 ? totalDurationSeconds / totalKilometers : 0;
         
         const paceMinutes = Math.floor(avgPaceSecondsPerKm / 60);
@@ -140,6 +149,7 @@ function getUserStats(runHistory: Run[], allUserProgress: UserProgress[]) {
 
         return {
             booksFinished,
+            booksInProgress,
             totalKilometers,
             totalHours,
             avgPace,
@@ -148,13 +158,13 @@ function getUserStats(runHistory: Run[], allUserProgress: UserProgress[]) {
         console.error("Could not calculate user stats:", error);
         return {
             booksFinished: 0,
+            booksInProgress: 0,
             totalKilometers: 0,
             totalHours: 0,
             avgPace: "0'00\"",
         };
     }
 }
-
 
 export async function getBadges(): Promise<Badge[]> {
      try {
@@ -171,14 +181,12 @@ export async function getUser(userId: string): Promise<User | null> {
         return null;
     }
     try {
-        // Fetch all data concurrently
         const [userRecord, runHistory, allUserProgress] = await Promise.all([
             pb.collection('users').getOne(userId),
             getRunHistory(userId),
             getUserProgress(userId),
         ]);
 
-        // Get badges after determining which challenges are complete
         const earnedBadges = await getEarnedBadges(userId);
         
         const stats = getUserStats(runHistory, allUserProgress);
@@ -192,9 +200,9 @@ export async function getUser(userId: string): Promise<User | null> {
             stats,
             badges: earnedBadges,
             runHistory,
+            progress: allUserProgress,
         };
     } catch (error) {
-         // Show a more descriptive error in the console.
         if (error instanceof Error && (error as any).response?.status === 404) {
              console.error(`Error fetching user ${userId}: Not Found. Please check if the user exists and the API rules allow access.`);
         } else {

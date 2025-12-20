@@ -1,7 +1,7 @@
 'use client'
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BookCheck, Calendar, Clock, Gauge, Trophy } from "lucide-react";
+import { BookCheck, Clock, Gauge, Trophy } from "lucide-react";
 import HabitChart from "@/components/dashboard/habit-chart";
 import InProgressBooks from "@/components/dashboard/in-progress-books";
 import MyBadges from "@/components/dashboard/my-badges";
@@ -17,16 +17,14 @@ export default function DashboardPage() {
              <div className="p-4 sm:p-6 md:p-8">
                 <Alert variant="destructive">
                     <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Erro de Conexão ou Permissão</AlertTitle>
+                    <AlertTitle>Erro de Conexão</AlertTitle>
                     <AlertDescription>
-                        Não foi possível buscar os dados do usuário. Verifique se o servidor do PocketBase está em execução e se as regras de API para a coleção 'users' permitem acesso de leitura.
+                        Não foi possível buscar os dados do usuário. Verifique se o servidor do PocketBase está em execução, se as regras de API estão corretas e se você está logado.
                     </AlertDescription>
                 </Alert>
             </div>
         )
     }
-
-    const inProgressCount = user.stats.booksFinished; // This seems incorrect, let's fix it later if needed.
 
     return (
         <div className="p-4 sm:p-6 md:p-8 space-y-8">
@@ -43,7 +41,7 @@ export default function DashboardPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{user.stats.booksFinished}</div>
-                        <p className="text-xs text-muted-foreground">de {inProgressCount} em andamento</p>
+                        <p className="text-xs text-muted-foreground">de {user.stats.booksInProgress} em andamento</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -53,7 +51,7 @@ export default function DashboardPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{user.stats.totalKilometers.toFixed(1)} km</div>
-                        <p className="text-xs text-muted-foreground">+20.1% do último mês</p>
+                        <p className="text-xs text-muted-foreground">Em todas as corridas</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -62,8 +60,8 @@ export default function DashboardPage() {
                         <Clock className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{user.stats.totalHours} h</div>
-                        <p className="text-xs text-muted-foreground">+12.2% do último mês</p>
+                        <div className="text-2xl font-bold">{user.stats.totalHours.toFixed(1)} h</div>
+                        <p className="text-xs text-muted-foreground">Tempo total de corrida</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -73,7 +71,7 @@ export default function DashboardPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="text-2xl font-bold">{user.stats.avgPace}</div>
-                        <p className="text-xs text-muted-foreground">Sua média atual</p>
+                        <p className="text-xs text-muted-foreground">Sua média por km</p>
                     </CardContent>
                 </Card>
             </div>
@@ -83,7 +81,6 @@ export default function DashboardPage() {
                     <Card>
                         <CardHeader>
                             <CardTitle className="font-headline flex items-center gap-2">
-                                <Calendar className="h-5 w-5 text-primary" />
                                 Hábitos de Corrida
                             </CardTitle>
                         </CardHeader>
