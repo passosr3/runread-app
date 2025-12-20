@@ -137,13 +137,12 @@ async function getRunHistory(userId: string): Promise<Run[]> {
     }
 }
 
-async function getUserStats(userId: string, runHistory: Run[], allUserProgress: UserProgress[]) {
+function getUserStats(runHistory: Run[], allUserProgress: UserProgress[]) {
     try {
-        // These can be calculated from data we already have.
         const booksFinished = allUserProgress.filter(p => p.progressPercent === 100).length;
         const totalKilometers = runHistory.reduce((sum, run) => sum + run.distance, 0);
 
-        // TODO: Implement more complex calculations if needed.
+        // TODO: Implement more complex calculations for totalHours and avgPace.
         const totalHours = 0; 
         const avgPace = "0'00\"";
 
@@ -164,7 +163,6 @@ async function getUserStats(userId: string, runHistory: Run[], allUserProgress: 
     }
 }
 
-
 export async function getBadges(): Promise<Badge[]> {
      try {
         const records = await pb.collection('badges').getFullList();
@@ -179,14 +177,13 @@ export async function getUser(userId: string): Promise<User | null> {
     try {
         const userRecord = await pb.collection('users').getOne(userId);
 
-        // Fetch related data in parallel to be more efficient
         const [earnedBadges, runHistory, allUserProgress] = await Promise.all([
             getEarnedBadges(userId),
             getRunHistory(userId),
             getUserProgress(userId),
         ]);
         
-        const stats = await getUserStats(userId, runHistory, allUserProgress);
+        const stats = getUserStats(runHistory, allUserProgress);
 
         return {
             id: userRecord.id,
