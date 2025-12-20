@@ -259,8 +259,14 @@ export async function createBook(formData: FormData) {
     try {
         const record = await pb.collection('books').create(formData);
         return mapBook(record);
-    } catch (error) {
+    } catch (error: any) {
+        // Log detalhado do erro
+        console.error("----------- DETAILED POCKETBASE ERROR -----------");
         console.error("Failed to create book:", error);
+        if (error && typeof error === 'object' && 'response' in error) {
+            console.error("PocketBase Response:", JSON.stringify(error.response, null, 2));
+        }
+        console.error("----------- END DETAILED POCKETBASE ERROR -----------");
         throw error;
     }
 }
@@ -269,8 +275,14 @@ export async function updateBook(id: string, data: FormData | object) {
     try {
         const record = await pb.collection('books').update(id, data);
         return mapBook(record);
-    } catch (error) {
-        console.error(`Failed to update book ${id}:`, error);
+    } catch (error: any) {
+        // Log detalhado do erro
+        console.error(`----------- DETAILED POCKETBASE ERROR (UPDATE ${id}) -----------`);
+        console.error("Failed to update book:", error);
+        if (error && typeof error === 'object' && 'response' in error) {
+            console.error("PocketBase Response:", JSON.stringify(error.response, null, 2));
+        }
+        console.error("----------- END DETAILED POCKETBASE ERROR -----------");
         throw error;
     }
 }
@@ -278,8 +290,14 @@ export async function updateBook(id: string, data: FormData | object) {
 export async function deleteBook(id: string) {
     try {
         await pb.collection('books').delete(id);
-    } catch (error) {
-        console.error(`Failed to delete book ${id}:`, error);
+    } catch (error: any) {
+        // Log detalhado do erro
+        console.error(`----------- DETAILED POCKETBASE ERROR (DELETE ${id}) -----------`);
+        console.error("Failed to delete book:", error);
+        if (error && typeof error === 'object' && 'response' in error) {
+            console.error("PocketBase Response:", JSON.stringify(error.response, null, 2));
+        }
+        console.error("----------- END DETAILED POCKETBASE ERROR -----------");
         throw error;
     }
 }

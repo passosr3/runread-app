@@ -141,11 +141,20 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
             }
             reset();
             onSuccess();
-        } catch (error) {
-            console.error("Caught error in form submission:", error);
+        } catch (error: any) {
+            let errorMessage = `Não foi possível ${bookToEdit ? 'atualizar' : 'criar'} o livro.`;
+            // Log detalhado do erro
+            console.error("----------- DETAILED POCKETBASE ERROR -----------");
+            console.error("Error during form submission:", error);
+            if (error && typeof error === 'object' && 'response' in error) {
+                console.error("PocketBase Response:", error.response);
+                errorMessage += ` Detalhes: ${JSON.stringify(error.response?.data || 'Nenhuma informação adicional.')}`;
+            }
+            console.error("----------- END DETAILED POCKETBASE ERROR -----------");
+
             toast({
-                title: "Erro!",
-                description: `Não foi possível ${bookToEdit ? 'atualizar' : 'criar'} o livro. Verifique os dados e as permissões no PocketBase.`,
+                title: "Erro no Envio!",
+                description: errorMessage,
                 variant: 'destructive',
             });
         }
