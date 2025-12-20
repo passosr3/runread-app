@@ -1,3 +1,5 @@
+import type { Record } from "pocketbase";
+
 export type Book = {
   id: string;
   title: string;
@@ -50,3 +52,6 @@ export type User = {
   badges: Badge[];
   runHistory: Run[];
 };
+
+
+export type AuthModel = Record | null | undefined;

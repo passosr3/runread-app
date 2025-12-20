@@ -1,3 +1,5 @@
+'use client'
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getUserProgress } from "@/lib/data-service";
@@ -5,10 +7,22 @@ import { BookUp } from "lucide-react";
 import Image from 'next/image';
 import Link from 'next/link';
 import { Progress } from "@/components/ui/progress";
+import { useEffect, useState } from "react";
+import type { UserProgress } from "@/lib/types";
 
 
-export default async function InProgressBooks({ userId }: { userId: string }) {
-    const inProgress = (await getUserProgress(userId)).filter(p => p.progressPercent < 100);
+export default function InProgressBooks({ userId }: { userId: string }) {
+    const [inProgress, setInProgress] = useState<UserProgress[]>([]);
+
+    useEffect(() => {
+        async function loadProgress() {
+             if (!userId) return;
+            const allProgress = await getUserProgress(userId);
+            setInProgress(allProgress.filter(p => p.progressPercent < 100));
+        }
+        loadProgress();
+    }, [userId]);
+
 
     return (
         <Card>

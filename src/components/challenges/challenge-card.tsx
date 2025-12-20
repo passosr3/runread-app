@@ -1,3 +1,5 @@
+'use client'
+
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -5,25 +7,39 @@ import type { Challenge } from "@/lib/types";
 import { getUserProgress } from "@/lib/data-service";
 import Image from "next/image";
 import { Award } from "lucide-react";
+import { useEffect, useState } from "react";
 
 type ChallengeCardProps = {
     challenge: Challenge;
     userId: string;
 }
 
-export default async function ChallengeCard({ challenge, userId }: ChallengeCardProps) {
-    const userProgressList = await getUserProgress(userId);
+export default function ChallengeCard({ challenge, userId }: ChallengeCardProps) {
+    const [progress, setProgress] = useState(0);
+    const [booksCompleted, setBooksCompleted] = useState(0);
 
-    // Filter progress for books that are part of this challenge's required books
-    const challengeBookProgress = userProgressList.filter(p => 
-        p.book && challenge.requiredBooks.includes(p.book.id)
-    );
+    useEffect(() => {
+        async function calculateProgress() {
+            if (!userId) return;
 
-    const booksCompleted = challengeBookProgress.filter(p => p.progressPercent === 100).length;
-    
-    const progress = challenge.requiredBooks.length > 0 
-        ? (booksCompleted / challenge.requiredBooks.length) * 100 
-        : 0;
+            const userProgressList = await getUserProgress(userId);
+            
+            const challengeBookProgress = userProgressList.filter(p => 
+                p.book && challenge.requiredBooks.includes(p.book.id)
+            );
+
+            const completedCount = challengeBookProgress.filter(p => p.progressPercent === 100).length;
+            setBooksCompleted(completedCount);
+            
+            const progressPercentage = challenge.requiredBooks.length > 0 
+                ? (completedCount / challenge.requiredBooks.length) * 100 
+                : 0;
+            setProgress(progressPercentage);
+        }
+
+        calculateProgress();
+    }, [challenge, userId]);
+
 
     const badge = challenge.badge;
 

@@ -9,8 +9,7 @@ export enum Collections {
 	Badges = "badges",
 	Books = "books",
 	Challenges = "challenges",
-	RunHistory = "run_history",
-	UserEarnedBadges = "user_earned_badges",
+	Runs = "runs",
 	UserProgress = "user_progress",
 	Users = "users",
 }
@@ -62,14 +61,9 @@ export type ChallengesRecord = {
 	title?: string
 }
 
-export type RunHistoryRecord = {
+export type RunsRecord = {
 	date?: IsoDateString
 	distance_km?: number
-	user?: RecordIdString
-}
-
-export type UserEarnedBadgesRecord = {
-	badge?: RecordIdString
 	user?: RecordIdString
 }
 
@@ -91,8 +85,7 @@ export type UsersRecord = {
 export type BadgesResponse<Texpand = unknown> = Required<BadgesRecord> & BaseSystemFields<Texpand>
 export type BooksResponse<Texpand = unknown> = Required<BooksRecord> & BaseSystemFields<Texpand>
 export type ChallengesResponse<Texpand = unknown> = Required<ChallengesRecord> & BaseSystemFields<Texpand>
-export type RunHistoryResponse<Texpand = unknown> = Required<RunHistoryRecord> & BaseSystemFields<Texpand>
-export type UserEarnedBadgesResponse<Texpand = unknown> = Required<UserEarnedBadgesRecord> & BaseSystemFields<Texpand>
+export type RunHistoryResponse<Texpand = unknown> = Required<RunsRecord> & BaseSystemFields<Texpand> // Renamed for consistency
 export type UserProgressResponse<Texpand = unknown> = Required<UserProgressRecord> & BaseSystemFields<Texpand>
 export type UsersResponse<Texpand = unknown> = Required<UsersRecord> & AuthSystemFields<Texpand>
 
@@ -102,8 +95,7 @@ export type CollectionRecords = {
 	badges: BadgesRecord
 	books: BooksRecord
 	challenges: ChallengesRecord
-	run_history: RunHistoryRecord
-	user_earned_badges: UserEarnedBadgesRecord
+	runs: RunsRecord
 	user_progress: UserProgressRecord
 	users: UsersRecord
 }
@@ -112,8 +104,7 @@ export type CollectionResponses = {
 	badges: BadgesResponse
 	books: BooksResponse
 	challenges: ChallengesResponse
-	run_history: RunHistoryResponse
-	user_earned_badges: UserEarnedBadgesResponse
+	runs: RunHistoryResponse
 	user_progress: UserProgressResponse
 	users: UsersResponse
 }
@@ -125,8 +116,7 @@ export type TypedPocketBase = PocketBase & {
 	collection(idOrName: 'badges'): RecordService<BadgesResponse>
 	collection(idOrName: 'books'): RecordService<BooksResponse>
 	collection(idOrName: 'challenges'): RecordService<ChallengesResponse>
-	collection(idOrName: 'run_history'): RecordService<RunHistoryResponse>
-	collection(idOrName: 'user_earned_badges'): RecordService<UserEarnedBadgesResponse>
+	collection(idOrName: 'runs'): RecordService<RunHistoryResponse>
 	collection(idOrName: 'user_progress'): RecordService<UserProgressResponse>
 	collection(idOrName: 'users'): RecordService<UsersResponse>
 }

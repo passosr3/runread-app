@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { BookOpen, BrainCircuit, Dumbbell, Trophy } from "lucide-react";
+import { BookOpen, BrainCircuit, Dumbbell, LogIn, Trophy } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import placeholderImages from '@/lib/placeholder-images.json'
@@ -38,6 +38,14 @@ export default function LandingPage() {
           <Dumbbell className="h-6 w-6 text-primary" />
           <span className="ml-2 text-xl font-headline font-bold">RunRead</span>
         </Link>
+        <nav className="ml-auto flex gap-4 sm:gap-6">
+            <Link href="/login">
+                <Button variant="outline">
+                    <LogIn className="mr-2 h-4 w-4"/>
+                    Entrar
+                </Button>
+            </Link>
+        </nav>
       </header>
       <main className="flex-1">
         <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 relative">

@@ -4,8 +4,11 @@
 import { useIsMobile } from "@/hooks/use-mobile"
 import { BookOpen, Dumbbell, LayoutDashboard, Trophy, User } from "lucide-react"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
+import { useAuth } from "@/contexts/auth-context"
+import { useEffect } from "react"
+import Loading from "@/app/loading"
 
 const navItems = [
     { href: "/dashboard", label: "Painel", icon: LayoutDashboard },
@@ -17,9 +20,23 @@ const navItems = [
 export function AppLayout({ children }: { children: React.ReactNode }) {
     const isMobile = useIsMobile()
     const pathname = usePathname()
+    const router = useRouter();
+    const { user, loading } = useAuth();
+
+
+    useEffect(() => {
+        if (!loading && !user) {
+            router.replace('/login');
+        }
+    }, [user, loading, router]);
+
+
+    if (loading || !user) {
+        return <Loading />;
+    }
 
     if (isMobile === undefined) {
-        return null; // or a loading skeleton
+        return <Loading />;
     }
 
     if (isMobile) {

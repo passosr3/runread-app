@@ -1,11 +1,26 @@
+'use client';
+
 import ChallengeCard from "@/components/challenges/challenge-card";
+import { useAuth } from "@/contexts/auth-context";
 import { getChallenges } from "@/lib/data-service";
-import { notFound } from "next/navigation";
+import { Challenge } from "@/lib/types";
+import { useEffect, useState } from "react";
 
-const MOCK_USER_ID = 'pvl44h0l3f2cb09';
+export default function ChallengesPage() {
+    const { user } = useAuth();
+    const [challenges, setChallenges] = useState<Challenge[]>([]);
 
-export default async function ChallengesPage() {
-    const challenges = await getChallenges();
+    useEffect(() => {
+        async function loadChallenges() {
+            const fetchedChallenges = await getChallenges();
+            setChallenges(fetchedChallenges);
+        }
+        loadChallenges();
+    }, []);
+
+    if (!user) {
+        return null; // Or loading indicator
+    }
 
     return (
         <div className="p-4 sm:p-6 md:p-8 space-y-8">
@@ -16,7 +31,7 @@ export default async function ChallengesPage() {
 
             <div className="grid md:grid-cols-2 gap-8">
                 {challenges.map(challenge => (
-                    <ChallengeCard key={challenge.id} challenge={challenge} userId={MOCK_USER_ID} />
+                    <ChallengeCard key={challenge.id} challenge={challenge} userId={user.id} />
                 ))}
             </div>
         </div>

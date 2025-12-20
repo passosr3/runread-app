@@ -3,8 +3,6 @@ import type { Book, UserProgress, Challenge, Badge, User, Run } from './types';
 import type { BooksResponse, ChallengesResponse, UserProgressResponse, RunHistoryResponse, BadgesResponse, UsersResponse } from './types-pocketbase';
 import * as LucideIcons from 'lucide-react';
 
-const MOCK_USER_ID = 'pvl44h0l3f2cb09'; // Replace with a real user ID from your PocketBase instance
-
 const iconMap: { [key: string]: React.ComponentType<{ className?: string }> } = LucideIcons;
 
 
@@ -96,6 +94,7 @@ export async function getChallenges(): Promise<Challenge[]> {
 }
 
 export async function getUserProgress(userId: string): Promise<UserProgress[]> {
+    if (!userId) return [];
     try {
         const records = await pb.collection('user_progress').getFullList({
             filter: `user.id = "${userId}"`,
@@ -103,36 +102,41 @@ export async function getUserProgress(userId: string): Promise<UserProgress[]> {
         });
         return records.map(mapUserProgress);
     } catch (error) {
-        console.error("Could not fetch user progress from PocketBase:", error);
+        // This might fail if the collection doesn't exist or due to permissions
+        console.warn("Could not fetch user progress from PocketBase:", error);
         return [];
     }
 }
 
 async function getEarnedBadges(userId: string): Promise<Badge[]> {
+    if (!userId) return [];
     try {
-        const earnedBadgesRecords = await pb.collection('user_earned_badges').getFullList({
-            filter: `user.id = "${userId}"`,
-            expand: 'badge'
-        });
-        return earnedBadgesRecords.map(ubr => {
-            const badgeRecord = ubr.expand?.badge as BadgesResponse | undefined;
-            return badgeRecord ? mapBadge(badgeRecord) : null;
-        }).filter((b): b is Badge => b !== null);
+        // This collection is missing in the user's setup, so we return an empty array.
+        // const earnedBadgesRecords = await pb.collection('user_earned_badges').getFullList({
+        //     filter: `user.id = "${userId}"`,
+        //     expand: 'badge'
+        // });
+        // return earnedBadgesRecords.map(ubr => {
+        //     const badgeRecord = ubr.expand?.badge as BadgesResponse | undefined;
+        //     return badgeRecord ? mapBadge(badgeRecord) : null;
+        // }).filter((b): b is Badge => b !== null);
+        return [];
     } catch (error) {
-        console.error("Could not fetch earned badges:", error);
+        console.warn("Could not fetch earned badges:", error);
         return [];
     }
 }
 
 async function getRunHistory(userId: string): Promise<Run[]> {
+    if (!userId) return [];
     try {
-        const runHistoryRecords = await pb.collection('run_history').getFullList({
+        const runHistoryRecords = await pb.collection('runs').getFullList({
             filter: `user.id = "${userId}"`,
             sort: '-date',
         });
         return runHistoryRecords.map(mapRunHistory);
     } catch (error) {
-        console.error("Could not fetch run history:", error);
+        console.error("Could not fetch run history (runs) from PocketBase:", error);
         return [];
     }
 }
@@ -174,8 +178,10 @@ export async function getBadges(): Promise<Badge[]> {
 }
 
 export async function getUser(userId: string): Promise<User | null> {
+    if (!userId) {
+        return null;
+    }
     try {
-        // Fetch all data in parallel
         const [userRecord, earnedBadges, runHistory, allUserProgress] = await Promise.all([
             pb.collection('users').getOne(userId),
             getEarnedBadges(userId),
@@ -183,10 +189,8 @@ export async function getUser(userId: string): Promise<User | null> {
             getUserProgress(userId),
         ]);
         
-        // Calculate stats with the fetched data
         const stats = getUserStats(runHistory, allUserProgress);
 
-        // Assemble the final user object
         return {
             id: userRecord.id,
             name: userRecord.name,

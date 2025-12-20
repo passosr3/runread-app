@@ -1,29 +1,27 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import type { Book } from '@/lib/types';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Pause, Play, Square, SkipBack, SkipForward, X } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
-import { getUserProgress } from '@/lib/data-service';
 import Link from 'next/link';
 import { Card } from '../ui/card';
 import { useRouter } from 'next/navigation';
 import { pb } from '@/lib/pocketbase';
 import { Loader2 } from 'lucide-react';
+import { useAuth } from '@/contexts/auth-context';
 
 type RunPlayerProps = {
     book: Book;
 };
 
-// Mocked user ID. In a real app, you'd get this from your auth context.
-const MOCK_USER_ID = 'pvl44h0l3f2cb09';
-
 export default function RunPlayer({ book }: RunPlayerProps) {
     const router = useRouter();
+    const { user } = useAuth();
+    const userId = user?.id;
 
-    const [lastPosition, setLastPosition] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
 
     const [isPlaying, setIsPlaying] = useState(true);
@@ -38,27 +36,31 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     // Fetch initial progress
     useEffect(() => {
         async function fetchProgress() {
+            if (!userId) {
+                setIsLoading(false);
+                return;
+            };
+
             try {
                 const progressRecords = await pb.collection('user_progress').getFullList({
-                    filter: `user.id = "${MOCK_USER_ID}" && book.id = "${book.id}"`
+                    filter: `user.id = "${userId}" && book.id = "${book.id}"`
                 });
                 if (progressRecords.length > 0) {
                     const startPosition = progressRecords[0].last_position_seconds;
-                    setLastPosition(startPosition);
                     setAudioPosition(startPosition);
                 }
             } catch (error) {
-                console.error("Failed to fetch user progress", error);
+                console.warn("Failed to fetch user progress (might be a new book)", error);
             } finally {
                 setIsLoading(false);
             }
         }
         fetchProgress();
-    }, [book.id]);
+    }, [book.id, userId]);
 
 
     useEffect(() => {
-        if (isLoading) return; // Don't start timer until initial data is loaded
+        if (isLoading || !userId) return; // Don't start timer until initial data is loaded and user is available
 
         let interval: NodeJS.Timeout | null = null;
         if (isPlaying) {
@@ -75,7 +77,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         return () => {
             if (interval) clearInterval(interval);
         };
-    }, [isPlaying, currentPace, isLoading]);
+    }, [isPlaying, currentPace, isLoading, userId]);
     
     const formatTime = (seconds: number) => {
         const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
@@ -91,18 +93,19 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     };
 
     const handleFinishRun = async () => {
+        if (!userId) return;
         setIsPlaying(false);
         try {
             // 1. Save Run History
-            await pb.collection('run_history').create({
-                user: MOCK_USER_ID,
+            await pb.collection('runs').create({
+                user: userId,
                 date: new Date().toISOString(),
                 distance_km: distance,
             });
 
             // 2. Update User Progress
             const progressRecords = await pb.collection('user_progress').getFullList({
-                filter: `user.id = "${MOCK_USER_ID}" && book.id = "${book.id}"`
+                filter: `user.id = "${userId}" && book.id = "${book.id}"`
             });
 
             const finalProgressPercent = Math.min(100, audioProgressPercent);
@@ -117,7 +120,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
             } else {
                 // Create new progress record
                 await pb.collection('user_progress').create({
-                    user: MOCK_USER_ID,
+                    user: userId,
                     book: book.id,
                     progress_percent: finalProgressPercent,
                     last_position_seconds: audioPosition,

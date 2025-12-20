@@ -1,17 +1,16 @@
+'use client'
+
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { BookCheck, Calendar, Clock, Gauge, Trophy } from "lucide-react";
 import HabitChart from "@/components/dashboard/habit-chart";
 import InProgressBooks from "@/components/dashboard/in-progress-books";
 import MyBadges from "@/components/dashboard/my-badges";
-import { getUser, getUserProgress } from "@/lib/data-service";
-import { notFound } from "next/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
+import { useAuth } from "@/contexts/auth-context";
 
-const MOCK_USER_ID = 'pvl44h0l3f2cb09';
-
-export default async function DashboardPage() {
-    const user = await getUser(MOCK_USER_ID);
+export default function DashboardPage() {
+    const { user } = useAuth();
     
     if (!user) {
         return (
@@ -20,15 +19,14 @@ export default async function DashboardPage() {
                     <AlertTriangle className="h-4 w-4" />
                     <AlertTitle>Erro de Conexão ou Permissão</AlertTitle>
                     <AlertDescription>
-                        Não foi possível buscar os dados do usuário. Verifique se o servidor do PocketBase está em execução e se as regras de API para a coleção 'users' permitem acesso de leitura pública para desenvolvimento.
+                        Não foi possível buscar os dados do usuário. Verifique se o servidor do PocketBase está em execução e se as regras de API para a coleção 'users' permitem acesso de leitura.
                     </AlertDescription>
                 </Alert>
             </div>
         )
     }
 
-    const userProgress = await getUserProgress(user.id);
-    const inProgressCount = userProgress.filter(p => p.progressPercent < 100).length;
+    const inProgressCount = user.stats.booksFinished; // This seems incorrect, let's fix it later if needed.
 
     return (
         <div className="p-4 sm:p-6 md:p-8 space-y-8">

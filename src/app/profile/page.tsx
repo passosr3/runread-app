@@ -1,3 +1,5 @@
+'use client'
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,17 +7,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getUser } from "@/lib/data-service";
-import { Apple, Save } from "lucide-react";
-import { notFound } from "next/navigation";
+import { useAuth } from "@/contexts/auth-context";
+import { Apple, LogOut, Save } from "lucide-react";
+import { useRouter } from "next/navigation";
 
-const MOCK_USER_ID = 'pvl44h0l3f2cb09';
 
-export default async function ProfilePage() {
-    const user = await getUser(MOCK_USER_ID);
+export default function ProfilePage() {
+    const { user, logout } = useAuth();
+    const router = useRouter();
 
     if (!user) {
-        return notFound();
+        return null; // Or a loading spinner
+    }
+
+    const handleLogout = () => {
+        logout();
+        router.push('/login');
     }
     
     const StravaIcon = () => (
@@ -68,10 +75,16 @@ export default async function ProfilePage() {
                                     <Input id="height" defaultValue={user.height_cm || ""} />
                                 </div>
                             </div>
-                            <Button>
-                                <Save className="mr-2 h-4 w-4" />
-                                Salvar Alterações
-                            </Button>
+                            <div className="flex flex-col sm:flex-row gap-4">
+                                <Button>
+                                    <Save className="mr-2 h-4 w-4" />
+                                    Salvar Alterações
+                                </Button>
+                                 <Button variant="destructive" onClick={handleLogout}>
+                                    <LogOut className="mr-2 h-4 w-4" />
+                                    Sair
+                                </Button>
+                            </div>
                         </CardContent>
                     </Card>
                 </TabsContent>
