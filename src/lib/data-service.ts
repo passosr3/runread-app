@@ -265,9 +265,9 @@ export async function createBook(formData: FormData) {
     }
 }
 
-export async function updateBook(id: string, formData: FormData) {
+export async function updateBook(id: string, data: FormData | object) {
     try {
-        const record = await pb.collection('books').update(id, formData);
+        const record = await pb.collection('books').update(id, data);
         return mapBook(record);
     } catch (error) {
         console.error(`Failed to update book ${id}:`, error);

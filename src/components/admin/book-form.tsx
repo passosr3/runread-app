@@ -10,7 +10,7 @@ import { Textarea } from '../ui/textarea';
 import { createBook, updateBook } from '@/lib/data-service';
 import type { Book } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, AudioLines } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -98,7 +98,10 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
         formData.append('title', data.title);
         formData.append('author', data.author);
         formData.append('description', data.description);
-        formData.append('durationSec', (data.durationSec || 0).toString());
+        
+        if (data.durationSec) {
+            formData.append('durationSec', data.durationSec.toString());
+        }
         
         if (data.cover?.[0]) {
             formData.append('cover', data.cover[0]);
@@ -112,7 +115,19 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
 
         try {
             if (bookToEdit) {
-                await updateBook(bookToEdit.id, formData);
+                if (!data.cover?.[0] && !data.audioFiles?.[0]) {
+                  const dataToSend: {[key: string]: any} = {
+                    title: data.title,
+                    author: data.author,
+                    description: data.description,
+                  }
+                  if (data.durationSec) {
+                    dataToSend.durationSec = data.durationSec;
+                  }
+                  await updateBook(bookToEdit.id, dataToSend);
+                } else {
+                  await updateBook(bookToEdit.id, formData);
+                }
                 toast({
                     title: "Sucesso!",
                     description: "Livro atualizado com sucesso.",
@@ -130,7 +145,7 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
             console.error("Caught error in form submission:", error);
             toast({
                 title: "Erro!",
-                description: `Não foi possível ${bookToEdit ? 'atualizar' : 'criar'} o livro. Verifique as permissões no PocketBase.`,
+                description: `Não foi possível ${bookToEdit ? 'atualizar' : 'criar'} o livro. Verifique os dados e as permissões no PocketBase.`,
                 variant: 'destructive',
             });
         }
