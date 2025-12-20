@@ -1,6 +1,6 @@
 import { pb } from './pocketbase';
 import type { Book, UserProgress, Challenge, Badge, User, Run } from './types';
-import type { BooksResponse, ChallengesResponse, UserProgressResponse, RunsResponse, BadgesResponse, UsersResponse } from './types-pocketbase';
+import type { BooksResponse, ChallengesResponse, UserProgressResponse, RunsResponse, BadgesResponse, UsersResponse, UserProgressRecord } from './types-pocketbase';
 
 function getFileUrl(record: any, fieldName: string, fallback?: string): string {
     if (record && record[fieldName]) {
@@ -16,9 +16,8 @@ function mapBook(record: BooksResponse): Book {
         author: record.author,
         coverImageUrl: getFileUrl(record, 'cover', 'https://placehold.co/300x450'),
         synopsis: record.description,
-        genre: record.genre,
+        genre: '', // Removed from schema
         durationMinutes: (record.durationSec || 0) / 60,
-        rating: record.rating,
     };
 }
 
@@ -29,7 +28,7 @@ function mapChallenge(record: ChallengesResponse): Challenge {
         title: record.title,
         description: record.description,
         imageUrl: getFileUrl(record, 'image', 'https://placehold.co/600x400'),
-        requiredBooks: record.required_books,
+        requiredBooks: record.required_books || [],
         badge: badge ? mapBadge(badge) : { id: 'unknown', name: 'Unknown Badge', iconUrl: '' },
     };
 }
@@ -99,8 +98,7 @@ export async function getUserProgress(userId: string): Promise<UserProgress[]> {
         });
         return records.map(mapUserProgress);
     } catch (error) {
-        // This is not a critical error if the user has no progress yet.
-        console.warn("Could not fetch user progress from PocketBase. This collection might not exist or the user has no progress yet.", error);
+        console.warn("Could not fetch user progress from PocketBase:", error);
         return [];
     }
 }
@@ -214,11 +212,7 @@ export async function getUser(userId: string): Promise<User | null> {
             progress: allUserProgress,
         };
     } catch (error) {
-        if (error instanceof Error && (error as any).response?.status === 404) {
-             console.error(`Error fetching user ${userId}: Not Found. Please check if the user exists and the API rules allow access.`);
-        } else {
-            console.error(`Error fetching user ${userId}:`, error);
-        }
+        console.error(`Error fetching user ${userId}:`, error);
         return null;
     }
 }

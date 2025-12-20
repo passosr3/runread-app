@@ -98,7 +98,6 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
                 <div className="md:col-span-2 space-y-6">
                     <div className="space-y-2">
                         <div className="flex items-center gap-4">
-                            <Badge variant="secondary">{book.genre}</Badge>
                             {getStatusBadge()}
                         </div>
                         <h1 className="text-4xl font-bold font-headline">{book.title}</h1>
@@ -106,10 +105,6 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
                     </div>
                     
                     <div className="flex items-center gap-6 text-sm">
-                        <div className="flex items-center gap-2">
-                            <Star className="w-5 h-5 text-primary" />
-                            <span className="font-semibold">{book.rating} / 5.0</span>
-                        </div>
                         <div className="flex items-center gap-2">
                             <Clock className="w-5 h-5 text-primary" />
                             <span className="font-semibold">{Math.floor(book.durationMinutes)}h {Math.round((book.durationMinutes * 60) % 60)}m</span>

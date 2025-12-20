@@ -51,15 +51,13 @@ export type BooksRecord = {
 	cover: string
 	audioUrl?: string
 	durationSec: number
-    rating?: number
-    genre?: string
 }
 
 export type ChallengesRecord = {
 	title: string
 	description: string
 	image?: string
-	required_books: RecordIdString[]
+	required_books?: RecordIdString[]
 	badge: RecordIdString
 }
 

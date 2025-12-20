@@ -4,7 +4,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import type { Challenge } from "@/lib/types";
-import { getUserProgress } from "@/lib/data-service";
 import Image from "next/image";
 import { Award } from "lucide-react";
 import { useEffect, useState } from "react";

@@ -8,7 +8,6 @@ export type Book = {
   synopsis: string;
   genre: string;
   durationMinutes: number;
-  rating: number;
 };
 
 export type UserProgress = {
