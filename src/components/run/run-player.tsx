@@ -30,6 +30,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     const [isLoading, setIsLoading] = useState(true);
     const [progressRecordId, setProgressRecordId] = useState<string | null>(null);
 
+    const [startTime, setStartTime] = useState<Date | null>(null);
     const [elapsedTime, setElapsedTime] = useState(0); // in seconds
     const [distance, setDistance] = useState(0); // in km
     const [currentPace, setCurrentPace] = useState(330); // seconds per km (5'30")
@@ -74,6 +75,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
             return () => clearTimeout(timer);
         } else {
             setRunState('running');
+            setStartTime(new Date());
         }
     }, [runState, countdown]);
 
@@ -113,16 +115,19 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     };
 
     const handleFinishRun = async () => {
-        if (!userId) return;
+        if (!userId || !startTime) return;
         setRunState('saving');
         
+        const endTime = new Date();
+
         try {
             // 1. Save Run History
             await pb.collection('runs').create({
                 user: userId,
                 book: book.id,
-                date: new Date().toISOString(),
-                distance_km: distance,
+                startedAt: startTime.toISOString(),
+                endedAt: endTime.toISOString(),
+                distanceKm: distance,
                 durationSec: elapsedTime,
             });
 

@@ -54,8 +54,8 @@ function mapUserProgress(record: UserProgressResponse): UserProgress {
 
 function mapRunHistory(record: RunsResponse): Run {
     return {
-        date: record.date,
-        distance: record.distance_km,
+        date: record.endedAt, // Use endedAt for the date of the run
+        distance: record.distanceKm,
     };
 }
 
@@ -114,7 +114,7 @@ async function getRunHistory(userId: string): Promise<Run[]> {
     try {
         const runHistoryRecords = await pb.collection('runs').getFullList({
             filter: `user.id = "${userId}"`,
-            sort: '-date',
+            sort: '-endedAt',
         });
         return runHistoryRecords.map(mapRunHistory);
     } catch (error) {
@@ -195,8 +195,8 @@ export async function getUser(userId: string): Promise<User | null> {
         };
     } catch (error) {
          // Show a more descriptive error in the console.
-        if (error instanceof Error && error.message.includes("provide a valid auth model")) {
-            console.error(`Error fetching user ${userId}: Not authenticated. The API rules for 'users' likely require a logged-in user.`, error);
+        if (error instanceof Error && (error as any).response?.status === 404) {
+             console.error(`Error fetching user ${userId}: Not Found. Please check if the user exists and the API rules allow access.`);
         } else {
             console.error(`Error fetching user ${userId}:`, error);
         }
