@@ -99,6 +99,7 @@ export async function getUserProgress(userId: string): Promise<UserProgress[]> {
         });
         return records.map(mapUserProgress);
     } catch (error) {
+        // This is not a critical error if the user has no progress yet.
         console.warn("Could not fetch user progress from PocketBase. This collection might not exist or the user has no progress yet.", error);
         return [];
     }
@@ -203,6 +204,23 @@ export async function getUser(userId: string): Promise<User | null> {
         } else {
             console.error(`Error fetching user ${userId}:`, error);
         }
+        return null;
+    }
+}
+
+export async function getBookProgressForUser(userId: string, bookId: string): Promise<UserProgress | null> {
+    if (!userId || !bookId) return null;
+    try {
+        const records = await pb.collection('user_progress').getFullList({
+            filter: `user.id = "${userId}" && book.id = "${bookId}"`,
+            expand: 'book',
+        });
+        if (records.length > 0) {
+            return mapUserProgress(records[0]);
+        }
+        return null;
+    } catch (error) {
+        console.warn(`Could not fetch progress for book ${bookId} for user ${userId}.`, error);
         return null;
     }
 }

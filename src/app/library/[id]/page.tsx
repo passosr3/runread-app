@@ -1,6 +1,6 @@
 'use client'
 
-import { getBook, getUserProgress } from "@/lib/data-service";
+import { getBook, getBookProgressForUser } from "@/lib/data-service";
 import { notFound } from "next/navigation";
 import Image from 'next/image';
 import { Badge } from "@/components/ui/badge";
@@ -26,9 +26,8 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
                 const fetchedBook = await getBook(params.id);
                 if (fetchedBook) {
                     setBook(fetchedBook);
-                    const userProgress = await getUserProgress(user.id);
-                    const bookProgress = userProgress.find(p => p.book?.id === fetchedBook.id);
-                    setProgress(bookProgress || null);
+                    const bookProgress = await getBookProgressForUser(user.id, fetchedBook.id);
+                    setProgress(bookProgress);
                 }
             } catch (error) {
                 console.error("Failed to load book data", error);
