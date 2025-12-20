@@ -7,8 +7,11 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { useAuth } from "@/contexts/auth-context"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import Loading from "@/app/loading"
+import { getAppSettings } from "@/lib/data-service"
+import type { AppSettings } from "@/lib/types"
+import Image from "next/image"
 
 const navItems = [
     { href: "/dashboard", label: "Painel", icon: LayoutDashboard },
@@ -19,20 +22,45 @@ const navItems = [
 
 const adminNavItem = { href: "/admin", label: "Admin", icon: ShieldCheck };
 
+function Logo({ settings }: { settings: AppSettings | null }) {
+    const showText = settings?.showLogoText ?? true;
+    const logoUrl = settings?.logoUrl;
+
+    return (
+        <div className="flex items-center gap-2">
+            {logoUrl ? (
+                <Image src={logoUrl} alt="RunRead Logo" width={32} height={32} className="h-8 w-8" />
+            ) : (
+                <Dumbbell className="h-8 w-8 text-primary" />
+            )}
+            {showText && <h1 className="text-2xl font-bold font-headline">RunRead</h1>}
+        </div>
+    )
+}
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
     const isMobile = useIsMobile()
     const pathname = usePathname()
     const router = useRouter();
-    const { user, loading } = useAuth();
-
+    const { user, loading: authLoading } = useAuth();
+    const [settings, setSettings] = useState<AppSettings | null>(null);
+    const [settingsLoading, setSettingsLoading] = useState(true);
 
     useEffect(() => {
-        if (!loading && !user) {
+        if (!authLoading && !user) {
             router.replace('/login');
         }
-    }, [user, loading, router]);
+    }, [user, authLoading, router]);
 
+    useEffect(() => {
+        getAppSettings().then(s => {
+            setSettings(s);
+        }).finally(() => {
+            setSettingsLoading(false);
+        });
+    }, []);
+
+    const loading = authLoading || settingsLoading;
 
     if (loading || !user) {
         return <Loading />;
@@ -69,8 +97,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="flex min-h-screen">
             <aside className="fixed top-0 left-0 h-full w-64 bg-card border-r z-10 flex flex-col">
                 <div className="p-6 flex items-center gap-2 border-b">
-                    <Dumbbell className="h-8 w-8 text-primary" />
-                    <h1 className="text-2xl font-bold font-headline">RunRead</h1>
+                    <Logo settings={settings} />
                 </div>
                 <nav className="flex-1 p-4">
                     <ul>

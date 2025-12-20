@@ -3,8 +3,9 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { BookPlus, ShieldPlus, Trophy, UserCog } from "lucide-react"
+import { BookPlus, Brush, ShieldPlus, Trophy, UserCog } from "lucide-react"
 import { AdminBookManager } from "@/components/admin/admin-book-manager";
+import { AdminCustomizationManager } from "@/components/admin/admin-customization-manager";
 
 
 export default function AdminPage() {
@@ -16,11 +17,12 @@ export default function AdminPage() {
             </header>
 
             <Tabs defaultValue="books">
-                <TabsList className="grid w-full grid-cols-4">
+                <TabsList className="grid w-full grid-cols-5">
                     <TabsTrigger value="books">Livros</TabsTrigger>
                     <TabsTrigger value="challenges">Desafios</TabsTrigger>
                     <TabsTrigger value="badges">Emblemas</TabsTrigger>
                     <TabsTrigger value="users">Usuários</TabsTrigger>
+                    <TabsTrigger value="customization">Personalização</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="books" className="mt-6">
@@ -70,6 +72,10 @@ export default function AdminPage() {
                              <p className="text-sm text-muted-foreground">Funcionalidade de gerenciamento de usuários em desenvolvimento.</p>
                         </CardContent>
                     </Card>
+                </TabsContent>
+                
+                <TabsContent value="customization" className="mt-6">
+                    <AdminCustomizationManager />
                 </TabsContent>
             </Tabs>
         </div>

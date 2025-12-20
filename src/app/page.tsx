@@ -1,5 +1,7 @@
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { getAppSettings } from "@/lib/data-service";
 import { BookOpen, BrainCircuit, Dumbbell, LogIn, Trophy } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -30,13 +32,30 @@ const features = [
   }
 ];
 
-export default function LandingPage() {
+function Logo({ settings }: { settings: any }) {
+  const showText = settings?.showLogoText ?? true;
+  const logoUrl = settings?.logoUrl;
+
+  return (
+    <div className="flex items-center justify-center">
+      {logoUrl ? (
+          <Image src={logoUrl} alt="RunRead Logo" width={24} height={24} className="h-6 w-6" />
+      ) : (
+          <Dumbbell className="h-6 w-6 text-primary" />
+      )}
+      {showText && <span className="ml-2 text-xl font-headline font-bold">RunRead</span>}
+    </div>
+  )
+}
+
+export default async function LandingPage() {
+  const settings = await getAppSettings();
+
   return (
     <div className="flex flex-col min-h-screen">
       <header className="px-4 lg:px-6 h-14 flex items-center">
         <Link href="#" className="flex items-center justify-center" prefetch={false}>
-          <Dumbbell className="h-6 w-6 text-primary" />
-          <span className="ml-2 text-xl font-headline font-bold">RunRead</span>
+          <Logo settings={settings} />
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
             <Link href="/login">

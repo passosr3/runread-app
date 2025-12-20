@@ -1,12 +1,27 @@
-import type { Metadata } from 'next';
+
+import type { Metadata, ResolvingMetadata } from 'next';
 import { Toaster } from "@/components/ui/toaster"
 import './globals.css';
 import { AuthProvider } from '@/contexts/auth-context';
+import { getAppSettings } from '@/lib/data-service';
 
-export const metadata: Metadata = {
-  title: 'RunRead',
-  description: 'Transforme suas corridas em uma jornada literária.',
-};
+export async function generateMetadata(
+  {},
+  parent: ResolvingMetadata
+): Promise<Metadata> {
+  const settings = await getAppSettings();
+ 
+  const parentIcons = (await parent).icons || {};
+
+  return {
+    title: 'RunRead',
+    description: 'Transforme suas corridas em uma jornada literária.',
+    icons: {
+      ...parentIcons,
+      icon: settings?.faviconUrl || '/favicon.ico',
+    },
+  }
+}
 
 export default function RootLayout({
   children,

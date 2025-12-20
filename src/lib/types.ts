@@ -58,5 +58,12 @@ export type User = {
   progress: UserProgress[];
 };
 
+export type AppSettings = {
+  id: string;
+  logoUrl?: string;
+  faviconUrl?: string;
+  showLogoText: boolean;
+}
+
 
 export type AuthModel = Record | null | undefined;

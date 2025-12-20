@@ -7,6 +7,7 @@ import type PocketBase from 'pocketbase'
 import type { RecordService } from 'pocketbase'
 
 export enum Collections {
+	AppSettings = "app_settings",
 	Badges = "badges",
 	Books = "books",
 	Challenges = "challenges",
@@ -39,6 +40,12 @@ export type AuthSystemFields<T = never> = {
 
 // Record types for each collection
 
+export type AppSettingsRecord = {
+	logo?: string
+	favicon?: string
+	show_logo_text?: boolean
+}
+
 export type BadgesRecord = {
 	title: string
     description?: string
@@ -57,9 +64,8 @@ export type BooksRecord = {
 export type ChallengesRecord = {
 	title: string
 	description: string
-    goalType?: "distance_km" | "duration_min" | "sessions"
-	goalValue?: number
-	isActive?: boolean
+	image?: string
+	required_books?: RecordIdString[]
 	badge?: RecordIdString
 }
 
@@ -88,6 +94,7 @@ export type UsersRecord = {
 }
 
 // Response types include system fields and match responses from the PocketBase API
+export type AppSettingsResponse<Texpand = unknown> = Required<AppSettingsRecord> & BaseSystemFields<Texpand>
 export type BadgesResponse<Texpand = unknown> = Required<BadgesRecord> & BaseSystemFields<Texpand>
 export type BooksResponse<Texpand = unknown> = Required<BooksRecord> & BaseSystemFields<Texpand>
 export type ChallengesResponse<Texpand = unknown> = Required<ChallengesRecord> & BaseSystemFields<Texpand>
@@ -98,6 +105,7 @@ export type UsersResponse<Texpand = unknown> = Required<UsersRecord> & AuthSyste
 // Types containing all Records and Responses, useful for creating typing helper functions
 
 export type CollectionRecords = {
+	app_settings: AppSettingsRecord
 	badges: BadgesRecord
 	books: BooksRecord
 	challenges: ChallengesRecord
@@ -107,6 +115,7 @@ export type CollectionRecords = {
 }
 
 export type CollectionResponses = {
+	app_settings: AppSettingsResponse
 	badges: BadgesResponse
 	books: BooksResponse
 	challenges: ChallengesResponse
@@ -119,6 +128,7 @@ export type CollectionResponses = {
 // https://github.com/pocketbase/js-sdk#specify-typescript-definitions
 
 export type TypedPocketBase = PocketBase & {
+	collection(idOrName: 'app_settings'): RecordService<AppSettingsResponse>
 	collection(idOrName: 'badges'): RecordService<BadgesResponse>
 	collection(idOrName: 'books'): RecordService<BooksResponse>
 	collection(idOrName: 'challenges'): RecordService<ChallengesResponse>

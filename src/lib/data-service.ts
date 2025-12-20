@@ -1,7 +1,7 @@
 
 import { pb } from './pocketbase';
-import type { Book, UserProgress, Challenge, Badge, User, Run } from './types';
-import type { BooksResponse, ChallengesResponse, UserProgressResponse, RunsResponse, BadgesResponse, UsersResponse, UserProgressRecord } from './types-pocketbase';
+import type { Book, UserProgress, Challenge, Badge, User, Run, AppSettings } from './types';
+import type { BooksResponse, ChallengesResponse, UserProgressResponse, RunsResponse, BadgesResponse, UsersResponse, AppSettingsResponse } from './types-pocketbase';
 
 function getFileUrl(record: any, fieldName: string, fileName?: string): string {
     if (record && fieldName) {
@@ -10,8 +10,12 @@ function getFileUrl(record: any, fieldName: string, fileName?: string): string {
             return pb.files.getUrl(record, file);
         }
     }
-    return 'https://placehold.co/400x600';
+    // Return a default placeholder or an empty string if no file is found
+    if (fieldName === 'cover') return 'https://placehold.co/400x600';
+    if (fieldName === 'image') return 'https://placehold.co/600x400';
+    return '';
 }
+
 
 function mapBook(record: BooksResponse): Book {
     const audioUrls = (record.audioFiles || []).map(file => getFileUrl(record, 'audioFiles', file));
@@ -32,7 +36,7 @@ function mapChallenge(record: ChallengesResponse): Challenge {
         id: record.id,
         title: record.title,
         description: record.description,
-        imageUrl: getFileUrl(record, 'image', 'https://placehold.co/600x400'),
+        imageUrl: getFileUrl(record, 'image'),
         requiredBooks: record.required_books || [],
         badge: badge ? mapBadge(badge) : { id: 'unknown', name: 'Unknown Badge', iconUrl: '' },
     };
@@ -255,13 +259,13 @@ export async function updateUserProfile(userId: string, data: { name?: string; w
     }
 }
 
-export async function createBook(textData: object, fileData: FormData) {
+export async function createBook(textData: object, fileData?: FormData) {
     try {
         // Step 1: Create the record with text data first
         const record = await pb.collection('books').create(textData);
 
         // Step 2: If the first step was successful and there are files, update the record with files
-        if (fileData.entries().next().value) {
+        if (fileData) {
              const updatedRecord = await pb.collection('books').update(record.id, fileData);
              return mapBook(updatedRecord);
         }
@@ -300,6 +304,44 @@ export async function deleteBook(id: string) {
         // Log detalhado do erro
         console.error(`----------- DETAILED POCKETBASE ERROR (DELETE ${id}) -----------`);
         console.error("Failed to delete book:", error);
+        if (error && typeof error === 'object' && 'response' in error) {
+            console.error("PocketBase Response:", JSON.stringify(error.response, null, 2));
+        }
+        console.error("----------- END DETAILED POCKETBASE ERROR -----------");
+        throw error;
+    }
+}
+
+
+function mapAppSettings(record: AppSettingsResponse): AppSettings {
+    return {
+        id: record.id,
+        logoUrl: record.logo ? getFileUrl(record, 'logo') : undefined,
+        faviconUrl: record.favicon ? getFileUrl(record, 'favicon') : undefined,
+        showLogoText: record.show_logo_text,
+    };
+}
+
+export async function getAppSettings(): Promise<AppSettings | null> {
+    try {
+        const records = await pb.collection('app_settings').getFullList({ sort: '-created' });
+        if (records.length > 0) {
+            return mapAppSettings(records[0]);
+        }
+        return null; // No settings found
+    } catch (error) {
+        console.error("Could not fetch app settings from PocketBase. Have you created the 'app_settings' collection and at least one record?", error);
+        return null;
+    }
+}
+
+export async function updateAppSettings(id: string, data: FormData) {
+    try {
+        const record = await pb.collection('app_settings').update(id, data);
+        return mapAppSettings(record);
+    } catch (error: any) {
+        console.error(`----------- DETAILED POCKETBASE ERROR (UPDATE AppSettings ${id}) -----------`);
+        console.error("Failed to update app settings:", error);
         if (error && typeof error === 'object' && 'response' in error) {
             console.error("PocketBase Response:", JSON.stringify(error.response, null, 2));
         }
