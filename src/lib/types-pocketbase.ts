@@ -1,3 +1,4 @@
+
 /**
 * This file was @generated using pocketbase-typegen
 */
@@ -41,15 +42,15 @@ export type AuthSystemFields<T = never> = {
 export type BadgesRecord = {
 	title: string
     description?: string
-	icon: string
+	icon?: string
 }
 
 export type BooksRecord = {
 	title: string
 	author: string
-	description: string
+	synopsis: string
 	cover: string
-	audioUrl?: string
+	audioFiles?: string[]
 	durationSec: number
 }
 

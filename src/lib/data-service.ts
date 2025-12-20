@@ -3,21 +3,26 @@ import { pb } from './pocketbase';
 import type { Book, UserProgress, Challenge, Badge, User, Run } from './types';
 import type { BooksResponse, ChallengesResponse, UserProgressResponse, RunsResponse, BadgesResponse, UsersResponse, UserProgressRecord } from './types-pocketbase';
 
-function getFileUrl(record: any, fieldName: string, fallback?: string): string {
-    if (record && record[fieldName]) {
-        return pb.files.getUrl(record, record[fieldName]);
+function getFileUrl(record: any, fieldName: string, fileName?: string): string {
+    if (record && fieldName) {
+        const file = fileName || record[fieldName];
+        if (file) {
+            return pb.files.getUrl(record, file);
+        }
     }
-    return fallback || 'https://placehold.co/400x600';
+    return 'https://placehold.co/400x600';
 }
 
 function mapBook(record: BooksResponse): Book {
+    const audioUrls = (record.audioFiles || []).map(file => getFileUrl(record, 'audioFiles', file));
     return {
         id: record.id,
         title: record.title,
         author: record.author,
-        coverImageUrl: getFileUrl(record, 'cover', 'https://placehold.co/300x450'),
-        synopsis: record.description,
+        coverImageUrl: getFileUrl(record, 'cover'),
+        synopsis: record.synopsis,
         durationMinutes: (record.durationSec || 0) / 60,
+        audioUrls: audioUrls,
     };
 }
 
@@ -98,7 +103,8 @@ export async function getUserProgress(userId: string): Promise<UserProgress[]> {
         });
         return records.map(mapUserProgress);
     } catch (error) {
-        console.warn("Could not fetch user progress from PocketBase:", error);
+        // This is not a critical error, as a user might not have any progress yet.
+        console.log("Could not fetch user progress from PocketBase (this may be normal for new users):", error);
         return [];
     }
 }
@@ -205,7 +211,7 @@ export async function getUser(userId: string): Promise<User | null> {
         return {
             id: userRecord.id,
             name: userRecord.name || userRecord.username,
-            avatarUrl: getFileUrl(userRecord, 'avatar', 'https://placehold.co/100x100'),
+            avatarUrl: getFileUrl(userRecord, 'avatar'),
             weight_kg: userRecord.weight_kg,
             height_cm: userRecord.height_cm,
             adm: userRecord.adm,

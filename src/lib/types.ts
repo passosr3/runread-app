@@ -1,3 +1,4 @@
+
 import type { Record } from "pocketbase";
 
 export type Book = {
@@ -7,6 +8,7 @@ export type Book = {
   coverImageUrl: string;
   synopsis: string;
   durationMinutes: number;
+  audioUrls: string[];
 };
 
 export type UserProgress = {
