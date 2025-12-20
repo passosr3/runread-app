@@ -42,6 +42,8 @@ export default function RunPlayer({ book }: RunPlayerProps) {
 
     const bookTotalSeconds = book.durationMinutes * 60;
     const audioProgressPercent = bookTotalSeconds > 0 ? (audioPosition / bookTotalSeconds) * 100 : 0;
+    
+    const [bookTimeRemaining, setBookTimeRemaining] = useState(bookTotalSeconds);
 
     // Fetch initial progress
     useEffect(() => {
@@ -55,33 +57,54 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                 const progressRecords = await pb.collection('user_progress').getFullList({
                     filter: `user.id = "${userId}" && book.id = "${book.id}"`
                 });
+
+                let savedPosition = 0;
                 if (progressRecords.length > 0) {
                     const record = progressRecords[0];
-                    const savedPosition = record.last_position_seconds || 0;
+                    setProgressRecordId(record.id);
+                    savedPosition = record.last_position_seconds || 0;
                     setAudioPosition(savedPosition);
-                    // Determine which track and what time to start from
-                    let cumulativeDuration = 0;
-                    for(let i=0; i<book.audioUrls.length; i++) {
-                         // This is an approximation since we don't have individual durations
-                        const trackDuration = bookTotalSeconds / book.audioUrls.length;
-                        if (savedPosition < cumulativeDuration + trackDuration) {
-                            setCurrentTrackIndex(i);
-                            if (audioRef.current) {
-                                audioRef.current.currentTime = savedPosition - cumulativeDuration;
-                            }
-                            break;
+                }
+
+                // Determine which track and what time to start from
+                let cumulativeDuration = 0;
+                let trackFound = false;
+                // Assuming average duration per track if individual ones aren't stored
+                const avgTrackDuration = bookTotalSeconds / book.audioUrls.length;
+
+                for (let i = 0; i < book.audioUrls.length; i++) {
+                    const trackDuration = avgTrackDuration; // Use approximation
+                    if (savedPosition < cumulativeDuration + trackDuration) {
+                        setCurrentTrackIndex(i);
+                        if (audioRef.current) {
+                           audioRef.current.src = book.audioUrls[i];
+                           audioRef.current.currentTime = savedPosition - cumulativeDuration;
                         }
-                        cumulativeDuration += trackDuration;
+                        trackFound = true;
+                        break;
+                    }
+                    cumulativeDuration += trackDuration;
+                }
+                 if (!trackFound && book.audioUrls.length > 0) {
+                    // Fallback to first track if something goes wrong
+                    setCurrentTrackIndex(0);
+                    if (audioRef.current) {
+                        audioRef.current.src = book.audioUrls[0];
+                        audioRef.current.currentTime = 0;
                     }
                 }
+
             } catch (error) {
                 console.warn("Could not fetch user progress (might be a new book)", error);
+                 if (audioRef.current && book.audioUrls.length > 0) {
+                    audioRef.current.src = book.audioUrls[0];
+                }
             } finally {
                 setIsLoading(false);
             }
         }
         fetchProgress();
-    }, [book.id, userId, bookTotalSeconds, book.audioUrls.length]);
+    }, [book.id, userId, book.audioUrls, bookTotalSeconds]);
     
     // Countdown timer
     useEffect(() => {
@@ -106,9 +129,6 @@ export default function RunPlayer({ book }: RunPlayerProps) {
             
             interval = setInterval(() => {
                 setElapsedTime(prev => prev + 1);
-                
-                // Simulate pace variation and distance increase
-                setCurrentPace(prev => prev + (Math.random() - 0.5) * 2);
                 setDistance(prev => prev + 1 / currentPace);
             }, 1000);
         } else if (runState === 'paused') {
@@ -126,18 +146,19 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         if (!audio) return;
 
         const handleTimeUpdate = () => {
-            // This is a rough calculation of cumulative time
             let baseTime = 0;
             const avgDuration = bookTotalSeconds / book.audioUrls.length;
             baseTime = currentTrackIndex * avgDuration;
-            setAudioPosition(baseTime + audio.currentTime);
+            
+            const currentTotalPosition = baseTime + audio.currentTime;
+            setAudioPosition(currentTotalPosition);
+            setBookTimeRemaining(bookTotalSeconds - currentTotalPosition);
         };
 
         const handleEnded = () => {
             if (currentTrackIndex < book.audioUrls.length - 1) {
                 setCurrentTrackIndex(prev => prev + 1);
             } else {
-                // Last track finished
                 setRunState('paused'); 
             }
         };
@@ -154,7 +175,13 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     // Effect to change audio source when track index changes
      useEffect(() => {
         if (audioRef.current && book.audioUrls[currentTrackIndex]) {
-            audioRef.current.src = book.audioUrls[currentTrackIndex];
+            // Only change src if it's different to prevent reloads
+            const currentSrc = audioRef.current.currentSrc;
+            const newSrc = book.audioUrls[currentTrackIndex];
+            if (currentSrc !== newSrc) {
+                 audioRef.current.src = newSrc;
+            }
+            
             if(runState === 'running') {
                 audioRef.current.play().catch(e => console.error("Audio play failed on track change:", e));
             }
@@ -173,6 +200,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     };
 
     const formatTime = (seconds: number) => {
+        if (isNaN(seconds) || seconds < 0) seconds = 0;
         const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
         const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
         const s = Math.floor(seconds % 60).toString().padStart(2, '0');
@@ -213,10 +241,8 @@ export default function RunPlayer({ book }: RunPlayerProps) {
             };
 
             if (progressRecordId) {
-                // Update existing progress
                 await pb.collection('user_progress').update(progressRecordId, data);
             } else {
-                // Create new progress record
                 await pb.collection('user_progress').create(data);
             }
              console.log("Run data saved successfully!");
@@ -231,12 +257,10 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     const handlePlayPause = () => {
         if (runState === 'running') {
             setRunState('paused');
-        } else {
+        } else if (runState === 'paused') {
             setRunState('running');
         }
     }
-
-    const bookTimeRemaining = (book.durationMinutes * 60) - audioPosition;
     
     if (isLoading) {
         return (
@@ -269,7 +293,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     return (
         <div className="relative min-h-screen w-full flex flex-col items-center justify-between text-white p-4 sm:p-6 md:p-8">
             {/* Hidden Audio Player */}
-            <audio ref={audioRef} src={book.audioUrls[currentTrackIndex]} />
+            <audio ref={audioRef} />
 
             <Image
                 src={book.coverImageUrl}
@@ -366,3 +390,5 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         </div>
     )
 }
+
+    
