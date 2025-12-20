@@ -1,3 +1,4 @@
+
 import { pb } from './pocketbase';
 import type { Book, UserProgress, Challenge, Badge, User, Run } from './types';
 import type { BooksResponse, ChallengesResponse, UserProgressResponse, RunsResponse, BadgesResponse, UsersResponse, UserProgressRecord } from './types-pocketbase';
@@ -114,7 +115,9 @@ async function getEarnedBadges(userId: string, allProgress: UserProgress[]): Pro
                     return progress && progress.progressPercent >= 100;
                 });
                 if (completedBooks.length === challenge.requiredBooks.length) {
-                    earnedBadges.push(challenge.badge);
+                    if (challenge.badge) {
+                        earnedBadges.push(challenge.badge);
+                    }
                 }
             }
         }
@@ -242,6 +245,35 @@ export async function updateUserProfile(userId: string, data: { name?: string; w
         return updatedRecord;
     } catch (error) {
         console.error("Failed to update user profile:", error);
+        throw error;
+    }
+}
+
+export async function createBook(formData: FormData) {
+    try {
+        const record = await pb.collection('books').create(formData);
+        return mapBook(record);
+    } catch (error) {
+        console.error("Failed to create book:", error);
+        throw error;
+    }
+}
+
+export async function updateBook(id: string, formData: FormData) {
+    try {
+        const record = await pb.collection('books').update(id, formData);
+        return mapBook(record);
+    } catch (error) {
+        console.error(`Failed to update book ${id}:`, error);
+        throw error;
+    }
+}
+
+export async function deleteBook(id: string) {
+    try {
+        await pb.collection('books').delete(id);
+    } catch (error) {
+        console.error(`Failed to delete book ${id}:`, error);
         throw error;
     }
 }
