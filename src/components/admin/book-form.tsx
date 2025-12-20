@@ -24,7 +24,7 @@ import {
 type FormValues = {
     title: string;
     author: string;
-    synopsis: string;
+    description: string;
     cover?: FileList;
     audioFiles?: FileList;
     durationSec: number;
@@ -45,7 +45,7 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
         if (bookToEdit) {
             setValue('title', bookToEdit.title);
             setValue('author', bookToEdit.author);
-            setValue('synopsis', bookToEdit.synopsis);
+            setValue('description', bookToEdit.synopsis);
             setValue('durationSec', bookToEdit.durationMinutes * 60);
         } else {
             reset();
@@ -97,7 +97,7 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
         const formData = new FormData();
         formData.append('title', data.title);
         formData.append('author', data.author);
-        formData.append('description', data.synopsis); // Corrigido de synopsis para description
+        formData.append('description', data.description);
         formData.append('durationSec', data.durationSec.toString());
         
         if (data.cover && data.cover.length > 0) {
@@ -106,7 +106,7 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
         
         if (data.audioFiles && data.audioFiles.length > 0) {
             for (let i = 0; i < data.audioFiles.length; i++) {
-                formData.append('audioFiles', data.audioFiles[i]); // Corrigido para 'audioFiles'
+                formData.append('audioFiles', data.audioFiles[i]);
             }
         }
 
@@ -151,9 +151,9 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
                 </div>
             </div>
             <div className="space-y-2">
-                <Label htmlFor="book-synopsis">Sinopse</Label>
-                <Textarea id="book-synopsis" placeholder="Uma aventura épica em um planeta deserto..." {...register("synopsis", { required: "Descrição é obrigatória" })} />
-                 {errors.synopsis && <p className="text-sm text-destructive">{errors.synopsis.message}</p>}
+                <Label htmlFor="book-description">Sinopse</Label>
+                <Textarea id="book-description" placeholder="Uma aventura épica em um planeta deserto..." {...register("description", { required: "Descrição é obrigatória" })} />
+                 {errors.description && <p className="text-sm text-destructive">{errors.description.message}</p>}
             </div>
             <div className="grid sm:grid-cols-2 gap-4">
                  <div className="space-y-2">
