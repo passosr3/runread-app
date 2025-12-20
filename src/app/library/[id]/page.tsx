@@ -17,13 +17,14 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
     const [book, setBook] = useState<BookType | null>(null);
     const [progress, setProgress] = useState<UserProgressType | null>(null);
     const [loading, setLoading] = useState(true);
+    const bookId = params.id;
 
     useEffect(() => {
         async function loadBookData() {
-            if (!user) return;
+            if (!user || !bookId) return;
             setLoading(true);
             try {
-                const fetchedBook = await getBook(params.id);
+                const fetchedBook = await getBook(bookId);
                 if (fetchedBook) {
                     setBook(fetchedBook);
                     const bookProgress = await getBookProgressForUser(user.id, fetchedBook.id);
@@ -36,7 +37,7 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
         }
 
         loadBookData();
-    }, [params.id, user]);
+    }, [bookId, user]);
 
     if (loading) {
         return (

@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -95,42 +94,30 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
     }
 
     const onSubmit: SubmitHandler<FormValues> = async (data) => {
-        const textData = {
-            title: data.title,
-            author: data.author,
-            description: data.description,
-            durationSec: data.durationSec || 0,
-        };
-
-        const fileData = new FormData();
-        let hasFiles = false;
+        const formData = new FormData();
+        formData.append('title', data.title);
+        formData.append('author', data.author);
+        formData.append('description', data.description);
+        formData.append('durationSec', (data.durationSec || 0).toString());
 
         if (data.cover && data.cover.length > 0) {
-            fileData.append('cover', data.cover[0]);
-            hasFiles = true;
+            formData.append('cover', data.cover[0]);
         }
 
         if (data.audioFiles && data.audioFiles.length > 0) {
             for (const file of Array.from(data.audioFiles)) {
-                fileData.append('audioFiles', file);
+                formData.append('audioFiles', file);
             }
-            hasFiles = true;
         }
 
         try {
             if (bookToEdit) {
-                // Se estamos editando, atualizamos primeiro os textos
-                await updateBook(bookToEdit.id, textData);
-                // Se houver novos arquivos, atualizamos o registro com eles
-                if (hasFiles) {
-                    await updateBook(bookToEdit.id, fileData);
-                }
+                await updateBook(bookToEdit.id, formData);
                 toast({
                     title: "Sucesso!",
                     description: "Livro atualizado com sucesso.",
                 });
             } else {
-                // Se estamos criando, precisamos dos arquivos
                 if (!data.cover[0]) {
                      toast({
                         title: "Campo obrigatório",
@@ -139,7 +126,7 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
                     });
                     return;
                 }
-                await createBook(textData, fileData);
+                await createBook({}, formData);
                  toast({
                     title: "Sucesso!",
                     description: "Novo livro adicionado à biblioteca.",

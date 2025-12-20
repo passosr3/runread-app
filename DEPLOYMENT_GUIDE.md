@@ -213,6 +213,9 @@ O NGINX irá direcionar o tráfego do seu domínio para as aplicações corretas
         include /etc/letsencrypt/options-ssl-nginx.conf;
         ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
+        # IMPORTANTE: Aumentar o limite de upload de arquivos
+        client_max_body_size 600M;
+
         # Rota para a API e Admin UI do PocketBase
         location /pb/ {
             proxy_pass http://127.0.0.1:8090/;
