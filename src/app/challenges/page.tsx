@@ -1,14 +1,11 @@
 import ChallengeCard from "@/components/challenges/challenge-card";
-import { getChallenges, getMockUser } from "@/lib/data-service";
+import { getChallenges } from "@/lib/data-service";
 import { notFound } from "next/navigation";
+
+const MOCK_USER_ID = 'pvl44h0l3f2cb09';
 
 export default async function ChallengesPage() {
     const challenges = await getChallenges();
-    const user = await getMockUser();
-
-    if (!user) {
-        return notFound();
-    }
 
     return (
         <div className="p-4 sm:p-6 md:p-8 space-y-8">
@@ -19,7 +16,7 @@ export default async function ChallengesPage() {
 
             <div className="grid md:grid-cols-2 gap-8">
                 {challenges.map(challenge => (
-                    <ChallengeCard key={challenge.id} challenge={challenge} userId={user.id} />
+                    <ChallengeCard key={challenge.id} challenge={challenge} userId={MOCK_USER_ID} />
                 ))}
             </div>
         </div>

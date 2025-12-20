@@ -175,16 +175,18 @@ export async function getBadges(): Promise<Badge[]> {
 
 export async function getUser(userId: string): Promise<User | null> {
     try {
-        const userRecord = await pb.collection('users').getOne(userId);
-
-        const [earnedBadges, runHistory, allUserProgress] = await Promise.all([
+        // Fetch all data in parallel
+        const [userRecord, earnedBadges, runHistory, allUserProgress] = await Promise.all([
+            pb.collection('users').getOne(userId),
             getEarnedBadges(userId),
             getRunHistory(userId),
             getUserProgress(userId),
         ]);
         
+        // Calculate stats with the fetched data
         const stats = getUserStats(runHistory, allUserProgress);
 
+        // Assemble the final user object
         return {
             id: userRecord.id,
             name: userRecord.name,
@@ -198,16 +200,5 @@ export async function getUser(userId: string): Promise<User | null> {
     } catch (error) {
         console.error(`Error fetching user ${userId}:`, error);
         return null;
-    }
-}
-
-// We will use a mock user for now, as authentication is not yet implemented
-export async function getMockUser(): Promise<User | null> {
-    try {
-      const user = await getUser(MOCK_USER_ID);
-      return user;
-    } catch (error) {
-      console.error("Failed to get mock user:", error);
-      return null;
     }
 }

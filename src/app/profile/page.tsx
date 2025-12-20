@@ -5,12 +5,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getMockUser } from "@/lib/data-service";
+import { getUser } from "@/lib/data-service";
 import { Apple, Save } from "lucide-react";
 import { notFound } from "next/navigation";
 
+const MOCK_USER_ID = 'pvl44h0l3f2cb09';
+
 export default async function ProfilePage() {
-    const user = await getMockUser();
+    const user = await getUser(MOCK_USER_ID);
 
     if (!user) {
         return notFound();

@@ -3,23 +3,24 @@ import { BookCheck, Calendar, Clock, Gauge, Trophy } from "lucide-react";
 import HabitChart from "@/components/dashboard/habit-chart";
 import InProgressBooks from "@/components/dashboard/in-progress-books";
 import MyBadges from "@/components/dashboard/my-badges";
-import { getMockUser, getUserProgress } from "@/lib/data-service";
+import { getUser, getUserProgress } from "@/lib/data-service";
 import { notFound } from "next/navigation";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AlertTriangle } from "lucide-react";
 
+const MOCK_USER_ID = 'pvl44h0l3f2cb09';
 
 export default async function DashboardPage() {
-    const user = await getMockUser();
+    const user = await getUser(MOCK_USER_ID);
     
     if (!user) {
         return (
              <div className="p-4 sm:p-6 md:p-8">
                 <Alert variant="destructive">
                     <AlertTriangle className="h-4 w-4" />
-                    <AlertTitle>Erro de Conexão</AlertTitle>
+                    <AlertTitle>Erro de Conexão ou Permissão</AlertTitle>
                     <AlertDescription>
-                        Não foi possível conectar ao servidor do PocketBase. Verifique se ele está em execução e se a variável de ambiente `NEXT_PUBLIC_POCKETBASE_URL` está configurada corretamente.
+                        Não foi possível buscar os dados do usuário. Verifique se o servidor do PocketBase está em execução e se as regras de API para a coleção 'users' permitem acesso de leitura pública para desenvolvimento.
                     </AlertDescription>
                 </Alert>
             </div>
