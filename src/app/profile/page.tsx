@@ -8,13 +8,22 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/contexts/auth-context";
-import { Apple, LogOut, Save } from "lucide-react";
+import { Apple, Loader2, LogOut, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { updateUserProfile } from "@/lib/data-service";
+import { useToast } from "@/hooks/use-toast";
 
 
 export default function ProfilePage() {
-    const { user, logout } = useAuth();
+    const { user, logout, refreshUser } = useAuth();
     const router = useRouter();
+    const { toast } = useToast();
+
+    const [name, setName] = useState(user?.name || "");
+    const [weight, setWeight] = useState(user?.weight_kg || "");
+    const [height, setHeight] = useState(user?.height_cm || "");
+    const [isSaving, setIsSaving] = useState(false);
 
     if (!user) {
         return null; // Or a loading spinner
@@ -23,6 +32,33 @@ export default function ProfilePage() {
     const handleLogout = () => {
         logout();
         router.push('/login');
+    }
+
+    const handleSaveProfile = async () => {
+        setIsSaving(true);
+        try {
+            const dataToUpdate: { name?: string; weight_kg?: number; height_cm?: number } = {};
+            if (name !== user.name) dataToUpdate.name = name;
+            if (Number(weight) !== user.weight_kg) dataToUpdate.weight_kg = Number(weight);
+            if (Number(height) !== user.height_cm) dataToUpdate.height_cm = Number(height);
+            
+            if (Object.keys(dataToUpdate).length > 0) {
+                await updateUserProfile(user.id, dataToUpdate);
+                await refreshUser(); // Refresh user data from context
+                toast({
+                    title: "Sucesso!",
+                    description: "Seu perfil foi atualizado.",
+                });
+            }
+        } catch (error) {
+             toast({
+                title: "Erro",
+                description: "Não foi possível salvar seu perfil. Tente novamente.",
+                variant: "destructive"
+            });
+        } finally {
+            setIsSaving(false);
+        }
     }
     
     const StravaIcon = () => (
@@ -63,21 +99,21 @@ export default function ProfilePage() {
                         <CardContent className="space-y-4">
                              <div className="space-y-2">
                                 <Label htmlFor="name">Nome</Label>
-                                <Input id="name" defaultValue={user.name} />
+                                <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
                             </div>
                              <div className="grid sm:grid-cols-2 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="weight">Peso (kg)</Label>
-                                    <Input id="weight" defaultValue={user.weight_kg || ""} />
+                                    <Input id="weight" type="number" value={weight} onChange={(e) => setWeight(e.target.value)} />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="height">Altura (cm)</Label>
-                                    <Input id="height" defaultValue={user.height_cm || ""} />
+                                    <Input id="height" type="number" value={height} onChange={(e) => setHeight(e.target.value)} />
                                 </div>
                             </div>
                             <div className="flex flex-col sm:flex-row gap-4">
-                                <Button>
-                                    <Save className="mr-2 h-4 w-4" />
+                                <Button onClick={handleSaveProfile} disabled={isSaving}>
+                                    {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                                     Salvar Alterações
                                 </Button>
                                  <Button variant="destructive" onClick={handleLogout}>

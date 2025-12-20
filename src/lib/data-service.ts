@@ -233,3 +233,14 @@ export async function getBookProgressForUser(userId: string, bookId: string): Pr
         return null;
     }
 }
+
+export async function updateUserProfile(userId: string, data: { name?: string; weight_kg?: number; height_cm?: number }) {
+    if (!userId) throw new Error("User ID is required to update profile.");
+    try {
+        const updatedRecord = await pb.collection('users').update(userId, data);
+        return updatedRecord;
+    } catch (error) {
+        console.error("Failed to update user profile:", error);
+        throw error;
+    }
+}

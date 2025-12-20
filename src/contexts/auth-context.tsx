@@ -4,7 +4,7 @@ import Loading from '@/app/loading';
 import { pb } from '@/lib/pocketbase';
 import { getUser, type User } from '@/lib/data-service';
 import type { AuthModel } from '@/lib/types';
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, ReactNode, useCallback } from 'react';
 
 interface AuthContextType {
     user: User | null;
@@ -12,6 +12,7 @@ interface AuthContextType {
     login: (email: string, pass: string) => Promise<any>;
     logout: () => void;
     loading: boolean;
+    refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -21,13 +22,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [token, setToken] = useState<string>('');
     const [loading, setLoading] = useState(true);
 
+    const refreshUser = useCallback(async () => {
+        if (pb.authStore.isValid && pb.authStore.model) {
+            const fullUser = await getUser(pb.authStore.model.id);
+            setUser(fullUser);
+        }
+    }, []);
+
     useEffect(() => {
         // This function runs when the provider mounts
         async function checkUser() {
-            if (pb.authStore.isValid) {
+            if (pb.authStore.isValid && pb.authStore.model) {
                 setToken(pb.authStore.token);
-                const fullUser = await getUser(pb.authStore.model!.id);
-                setUser(fullUser);
+                await refreshUser();
             }
             setLoading(false);
         }
@@ -47,7 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return () => {
             unsubscribe();
         };
-    }, []);
+    }, [refreshUser]);
 
     const login = async (email: string, pass: string) => {
         setLoading(true);
@@ -76,7 +83,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token,
         login,
         logout,
-        loading
+        loading,
+        refreshUser
     };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

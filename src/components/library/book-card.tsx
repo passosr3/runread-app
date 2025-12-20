@@ -13,11 +13,12 @@ type BookCardProps = {
 
 export default function BookCard({ book, progress }: BookCardProps) {
     const percent = progress?.progressPercent || 0;
+    const roundedPercent = Math.ceil(percent);
     
     const getStatusBadge = () => {
         if (percent >= 100) {
             return (
-                <Badge variant="secondary" className="absolute top-2 right-2 z-10 bg-green-500/20 text-green-300 border-green-500/30">
+                <Badge variant="secondary" className="absolute top-2 right-2 z-20 bg-green-500/20 text-green-300 border-green-500/30">
                     <CheckCircle2 className="mr-1.5 h-3 w-3" />
                     <span className="text-xs">Concluído</span>
                 </Badge>
@@ -25,9 +26,9 @@ export default function BookCard({ book, progress }: BookCardProps) {
         }
         if (percent > 0) {
              return (
-                <div className="absolute bottom-0 left-0 right-0 p-2 bg-black/50 backdrop-blur-sm z-10">
+                <div className="absolute bottom-0 left-0 right-0 p-2 bg-black/50 backdrop-blur-sm z-20">
                      <Progress value={percent} className="h-1.5" />
-                     <p className="text-xs text-white/80 mt-1 text-center">{percent.toFixed(0)}% Completo</p>
+                     <p className="text-xs text-white/80 mt-1 text-center">{roundedPercent}% Completo</p>
                 </div>
             )
         }
@@ -39,14 +40,14 @@ export default function BookCard({ book, progress }: BookCardProps) {
             <Card className="overflow-hidden h-full group transition-all duration-300 hover:shadow-primary/20 hover:shadow-lg hover:-translate-y-1">
                 <CardContent className="p-0">
                     <div className="aspect-[2/3] relative">
-                         {getStatusBadge()}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity z-10" />
+                        {getStatusBadge()}
                         <Image
                             src={book.coverImageUrl}
                             alt={book.title}
                             fill
                             className="object-cover transition-transform duration-300 group-hover:scale-105"
                         />
-                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                     </div>
                     <div className="p-3">
                         <h3 className="font-semibold text-sm truncate group-hover:text-primary transition-colors">{book.title}</h3>
