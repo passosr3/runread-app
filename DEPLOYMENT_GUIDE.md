@@ -5,10 +5,11 @@ Este guia detalha os passos para implantar (fazer o deploy) da aplicação Next.
 ## Sumário
 
 1.  [Pré-requisitos](#1-pré-requisitos)
-2.  [Configurando o PocketBase na VPS](#2-configurando-o-pocketbase-na-vps)
-3.  [Configurando e Implantando a Aplicação Next.js (RunRead)](#3-configurando-e-implantando-a-aplicação-nextjs-runread)
-4.  [Configurando um Reverse Proxy (NGINX)](#4-configurando-um-reverse-proxy-nginx)
-5.  [Considerações Finais e Manutenção](#5-considerações-finais-e-manutenção)
+2.  [Configurando o PocketBase na VPS (Produção)](#2-configurando-o-pocketbase-na-vps-produção)
+3.  [Executando o PocketBase (Desenvolvimento Local)](#3-executando-o-pocketbase-desenvolvimento-local)
+4.  [Configurando e Implantando a Aplicação Next.js (RunRead)](#4-configurando-e-implantando-a-aplicação-nextjs-runread)
+5.  [Configurando um Reverse Proxy (NGINX)](#5-configurando-um-reverse-proxy-nginx)
+6.  [Considerações Finais e Manutenção](#6-considerações-finais-e-manutenção)
 
 ---
 
@@ -18,14 +19,14 @@ Antes de começar, você precisa de:
 
 -   Uma VPS com acesso `ssh` (Ex: DigitalOcean, Vultr, AWS EC2, etc.). Este guia usará comandos para sistemas baseados em Linux (Ubuntu/Debian).
 -   Um nome de domínio (ex: `meurunread.com`) apontado para o endereço de IP da sua VPS.
--   `Node.js` (versão 20 ou superior) e `npm` instalados na sua VPS.
+-   `Node.js` (versão 20 ou superior) e `npm` instalados na sua VPS e na sua máquina local.
 -   `NGINX` instalado na sua VPS para atuar como reverse proxy.
 
 ---
 
-### 2. Configurando o PocketBase na VPS
+### 2. Configurando o PocketBase na VPS (Produção)
 
-O PocketBase funcionará como nosso banco de dados, sistema de autenticação e armazenamento de arquivos.
+O PocketBase funcionará como nosso banco de dados, sistema de autenticação e armazenamento de arquivos em produção.
 
 #### a. Download e Instalação
 
@@ -90,12 +91,29 @@ Para garantir que o PocketBase inicie automaticamente com o servidor e reinicie 
 
 #### c. Configuração Inicial do PocketBase
 
--   Agora, o PocketBase está rodando, mas só é acessível de dentro da VPS. Vamos configurar o NGINX (seção 4) para expor a Admin UI e a API.
--   Depois de configurar o NGINX, acesse `http://sua_vps_ip/pb/_/` ou `https://seu_dominio.com/pb/_/` para criar sua conta de administrador e **criar as collections** conforme o guia que forneci anteriormente.
+-   Agora, o PocketBase está rodando, mas só é acessível de dentro da VPS. Vamos configurar o NGINX (seção 5) para expor a Admin UI e a API.
+-   Depois de configurar o NGINX, acesse `http://sua_vps_ip/pb/_/` ou `https://seu_dominio.com/pb/_/` para criar sua conta de administrador e **criar as collections** conforme o guia.
 
 ---
 
-### 3. Configurando e Implantando a Aplicação Next.js (RunRead)
+### 3. Executando o PocketBase (Desenvolvimento Local)
+
+Para desenvolver e testar a aplicação na sua máquina local, você precisa executar o PocketBase de uma forma que ele aceite requisições do seu servidor de desenvolvimento Next.js.
+
+1.  **Baixe o PocketBase** para o seu sistema operacional na sua máquina local.
+
+2.  **Navegue até a pasta** onde você descompactou o PocketBase via terminal.
+
+3.  **Inicie o servidor com o comando abaixo:**
+    ```bash
+    ./pocketbase serve --http="127.0.0.1:8090" --origins="http://localhost:9002"
+    ```
+    -   A flag `--origins="http://localhost:9002"` é **CRUCIAL**. Ela autoriza o seu app Next.js (rodando em `http://localhost:9002`) a fazer requisições para o PocketBase, evitando erros de **CORS** (Cross-Origin Resource Sharing), especialmente ao fazer upload de arquivos.
+    -   Se você alterou a porta no script `dev` do `package.json`, ajuste a URL na flag `--origins` accordingly.
+
+---
+
+### 4. Configurando e Implantando a Aplicação Next.js (RunRead)
 
 #### a. Clone o Projeto na VPS
 
@@ -116,10 +134,11 @@ As chaves de API e URLs devem ser gerenciadas por variáveis de ambiente, nunca 
     ```
 
 2.  **Adicione a URL do seu PocketBase:**
-    -   Esta deve ser a URL pública que você configurará com o NGINX na próxima seção.
+    -   Para **desenvolvimento local**, use a URL local: `NEXT_PUBLIC_POCKETBASE_URL=http://127.0.0.1:8090`
+    -   Para **produção na VPS**, use a URL pública que você configurará com o NGINX: `NEXT_PUBLIC_POCKETBASE_URL=https://seu_dominio.com/pb`
 
     ```env
-    # .env.local
+    # .env.local (Exemplo para produção)
     NEXT_PUBLIC_POCKETBASE_URL=https://seu_dominio.com/pb
     ```
 
@@ -163,7 +182,7 @@ PM2 é um gerenciador de processos para aplicações Node.js que mantém a aplic
 
 ---
 
-### 4. Configurando um Reverse Proxy (NGINX)
+### 5. Configurando um Reverse Proxy (NGINX)
 
 O NGINX irá direcionar o tráfego do seu domínio para as aplicações corretas (RunRead e PocketBase) e gerenciar o SSL.
 
@@ -235,7 +254,7 @@ O NGINX irá direcionar o tráfego do seu domínio para as aplicações corretas
 
 ---
 
-### 5. Considerações Finais e Manutenção
+### 6. Considerações Finais e Manutenção
 
 -   **Atualizando a Aplicação:** Para atualizar sua aplicação, acesse a pasta do projeto na VPS, puxe as novas alterações com `git pull`, reinstale as dependências (`npm install`), faça um novo build (`npm run build`) e reinicie o processo PM2 (`pm2 restart runread-app`).
 -   **Backups do PocketBase:** O PocketBase armazena tudo no diretório `pb_data`. É crucial fazer backups regulares deste diretório.
