@@ -2,7 +2,7 @@
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { format, startOfMonth, eachDayOfInterval, getDay, isSameDay } from 'date-fns';
+import { format, startOfMonth, eachDayOfInterval, getDay, isSameDay, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useState, useEffect } from "react";
 
@@ -50,7 +50,12 @@ export default function HabitChart({ runHistory }: HabitChartProps) {
   const firstDayOfMonth = getDay(startOfThisMonth);
   const emptyDays = Array.from({ length: firstDayOfMonth });
 
-  const runsByDate = new Map(runHistory.map(run => [new Date(run.date).toDateString(), run.distance]));
+  const runsByDate = new Map<string, number>();
+  runHistory.forEach(run => {
+    const runDate = parseISO(run.date).toDateString();
+    const currentDistance = runsByDate.get(runDate) || 0;
+    runsByDate.set(runDate, currentDistance + run.distance);
+  });
   
   const getIntensityClass = (distance: number | undefined) => {
     if (!distance || distance <= 0) return "bg-muted/20";
@@ -90,7 +95,7 @@ export default function HabitChart({ runHistory }: HabitChartProps) {
                 </TooltipTrigger>
                 <TooltipContent>
                   <p>{format(day, "d 'de' MMMM 'de' yyyy", { locale: ptBR })}</p>
-                  {distance !== undefined && <p>Correu {distance} km</p>}
+                  {distance !== undefined && <p>Correu {distance.toFixed(1)} km</p>}
                 </TooltipContent>
               </Tooltip>
             );

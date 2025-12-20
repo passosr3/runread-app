@@ -18,7 +18,7 @@ export default function InProgressBooks({ userId }: { userId: string }) {
         async function loadProgress() {
              if (!userId) return;
             const allProgress = await getUserProgress(userId);
-            setInProgress(allProgress.filter(p => p.progressPercent < 100));
+            setInProgress(allProgress.filter(p => p.progressPercent > 0 && p.progressPercent < 100));
         }
         loadProgress();
     }, [userId]);
@@ -53,7 +53,7 @@ export default function InProgressBooks({ userId }: { userId: string }) {
                                     <p className="text-xs text-muted-foreground">{item.book.author}</p>
                                     <div className="flex items-center gap-2 mt-1">
                                         <Progress value={item.progressPercent} className="h-2 flex-1" />
-                                        <span className="text-xs font-medium text-muted-foreground">{item.progressPercent}%</span>
+                                        <span className="text-xs font-medium text-muted-foreground">{item.progressPercent.toFixed(0)}%</span>
                                     </div>
                                 </div>
                                 <Link href={`/run/${item.book.id}`}>

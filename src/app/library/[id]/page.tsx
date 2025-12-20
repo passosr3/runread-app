@@ -64,7 +64,7 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
         if (percent > 0) {
              return (
                  <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">
-                    {percent.toFixed(0)}% em andamento
+                    {Math.ceil(percent)}% em andamento
                 </Badge>
             )
         }
