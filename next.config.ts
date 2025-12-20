@@ -30,10 +30,10 @@ const nextConfig: NextConfig = {
       },
       // Adicionado para o PocketBase
       {
-        protocol: 'http',
-        hostname: '127.0.0.1',
-        port: '8090',
-        pathname: '/api/files/**',
+        protocol: 'https',
+        hostname: 'runread.com.br',
+        port: '',
+        pathname: '/pb/api/files/**',
       }
     ],
   },
