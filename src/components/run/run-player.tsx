@@ -88,7 +88,11 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         
         interval = setInterval(() => {
             setElapsedTime(prev => prev + 1);
-            setAudioPosition(prev => prev + 1);
+            
+            // Only advance audio if not paused
+            if (runState === 'running') {
+                setAudioPosition(prev => prev + 1);
+            }
             
             // Simulate pace variation and distance increase
             setCurrentPace(prev => prev + (Math.random() - 0.5) * 2);
@@ -132,7 +136,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
             });
 
             // 2. Update User Progress
-            const finalProgressPercent = Math.min(100, audioProgressPercent);
+            const finalProgressPercent = Math.min(100, (audioPosition / bookTotalSeconds) * 100);
             const data = {
                 user: userId,
                 book: book.id,
@@ -268,7 +272,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                             >
                                 {runState === 'running' ? <Pause className="h-10 w-10"/> : <Play className="h-10 w-10 ml-1"/>}
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-16 w-16" onClick={() => setAudioPosition(p => p + 30)}>
+                            <Button variant="ghost" size="icon" className="h-16 w-16" onClick={() => setAudioPosition(p => Math.min(bookTotalSeconds, p + 30))}>
                                 <SkipForward className="h-8 w-8"/>
                             </Button>
                         </div>
