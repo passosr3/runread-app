@@ -29,9 +29,13 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
                     setBook(fetchedBook);
                     const bookProgress = await getBookProgressForUser(user.id, fetchedBook.id);
                     setProgress(bookProgress);
+                } else {
+                     // If the book is not found after trying, trigger notFound
+                    setBook(null);
                 }
             } catch (error) {
                 console.error("Failed to load book data", error);
+                setBook(null);
             }
             setLoading(false);
         }
