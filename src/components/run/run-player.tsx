@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { Book } from '@/lib/types';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
@@ -35,8 +35,11 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     const [distance, setDistance] = useState(0); // in km
     const [currentPace, setCurrentPace] = useState(330); // seconds per km (5'30")
     
-    const [audioPosition, setAudioPosition] = useState(0);
-    
+    // --- Audio State ---
+    const audioRef = useRef<HTMLAudioElement>(null);
+    const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
+    const [audioPosition, setAudioPosition] = useState(0); // Cumulative seconds across all tracks
+
     const bookTotalSeconds = book.durationMinutes * 60;
     const audioProgressPercent = bookTotalSeconds > 0 ? (audioPosition / bookTotalSeconds) * 100 : 0;
 
@@ -54,8 +57,22 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                 });
                 if (progressRecords.length > 0) {
                     const record = progressRecords[0];
-                    setAudioPosition(record.last_position_seconds || 0);
-                    setProgressRecordId(record.id);
+                    const savedPosition = record.last_position_seconds || 0;
+                    setAudioPosition(savedPosition);
+                    // Determine which track and what time to start from
+                    let cumulativeDuration = 0;
+                    for(let i=0; i<book.audioUrls.length; i++) {
+                         // This is an approximation since we don't have individual durations
+                        const trackDuration = bookTotalSeconds / book.audioUrls.length;
+                        if (savedPosition < cumulativeDuration + trackDuration) {
+                            setCurrentTrackIndex(i);
+                            if (audioRef.current) {
+                                audioRef.current.currentTime = savedPosition - cumulativeDuration;
+                            }
+                            break;
+                        }
+                        cumulativeDuration += trackDuration;
+                    }
                 }
             } catch (error) {
                 console.warn("Could not fetch user progress (might be a new book)", error);
@@ -64,8 +81,8 @@ export default function RunPlayer({ book }: RunPlayerProps) {
             }
         }
         fetchProgress();
-    }, [book.id, userId]);
-
+    }, [book.id, userId, bookTotalSeconds, book.audioUrls.length]);
+    
     // Countdown timer
     useEffect(() => {
         if (runState !== 'countdown') return;
@@ -80,31 +97,81 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     }, [runState, countdown]);
 
 
-    // Main run timer
+    // Main run timer and audio sync
     useEffect(() => {
-        if (runState !== 'running' || isLoading || !userId) return;
-
         let interval: NodeJS.Timeout | null = null;
         
-        interval = setInterval(() => {
-            setElapsedTime(prev => prev + 1);
+        if (runState === 'running') {
+            audioRef.current?.play().catch(e => console.error("Audio play failed:", e));
             
-            // Only advance audio if not paused
-            if (runState === 'running') {
-                setAudioPosition(prev => Math.min(bookTotalSeconds, prev + 1));
-            }
-            
-            // Simulate pace variation and distance increase
-            setCurrentPace(prev => prev + (Math.random() - 0.5) * 2);
-            setDistance(prev => prev + 1 / currentPace);
-
-        }, 1000);
+            interval = setInterval(() => {
+                setElapsedTime(prev => prev + 1);
+                
+                // Simulate pace variation and distance increase
+                setCurrentPace(prev => prev + (Math.random() - 0.5) * 2);
+                setDistance(prev => prev + 1 / currentPace);
+            }, 1000);
+        } else if (runState === 'paused') {
+            audioRef.current?.pause();
+        }
         
         return () => {
             if (interval) clearInterval(interval);
         };
-    }, [runState, currentPace, isLoading, userId, bookTotalSeconds]);
-    
+    }, [runState, currentPace]);
+
+    // Audio element event listeners
+    useEffect(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+
+        const handleTimeUpdate = () => {
+            // This is a rough calculation of cumulative time
+            let baseTime = 0;
+            const avgDuration = bookTotalSeconds / book.audioUrls.length;
+            baseTime = currentTrackIndex * avgDuration;
+            setAudioPosition(baseTime + audio.currentTime);
+        };
+
+        const handleEnded = () => {
+            if (currentTrackIndex < book.audioUrls.length - 1) {
+                setCurrentTrackIndex(prev => prev + 1);
+            } else {
+                // Last track finished
+                setRunState('paused'); 
+            }
+        };
+
+        audio.addEventListener('timeupdate', handleTimeUpdate);
+        audio.addEventListener('ended', handleEnded);
+
+        return () => {
+            audio.removeEventListener('timeupdate', handleTimeUpdate);
+            audio.removeEventListener('ended', handleEnded);
+        };
+    }, [currentTrackIndex, book.audioUrls.length, bookTotalSeconds]);
+
+    // Effect to change audio source when track index changes
+     useEffect(() => {
+        if (audioRef.current && book.audioUrls[currentTrackIndex]) {
+            audioRef.current.src = book.audioUrls[currentTrackIndex];
+            if(runState === 'running') {
+                audioRef.current.play().catch(e => console.error("Audio play failed on track change:", e));
+            }
+        }
+    }, [currentTrackIndex, book.audioUrls, runState]);
+
+
+    const handleSeek = (seconds: number) => {
+        const newPosition = Math.max(0, Math.min(bookTotalSeconds, audioPosition + seconds));
+        // This is a simplified seek; it doesn't cross track boundaries.
+        // A more complex implementation would be needed for that.
+        if (audioRef.current) {
+            audioRef.current.currentTime = Math.max(0, audioRef.current.currentTime + seconds);
+        }
+        setAudioPosition(newPosition);
+    };
+
     const formatTime = (seconds: number) => {
         const h = Math.floor(seconds / 3600).toString().padStart(2, '0');
         const m = Math.floor((seconds % 3600) / 60).toString().padStart(2, '0');
@@ -122,6 +189,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         if (!userId || !startTime) return;
         setRunState('saving');
         
+        audioRef.current?.pause();
         const endTime = new Date();
 
         try {
@@ -155,7 +223,6 @@ export default function RunPlayer({ book }: RunPlayerProps) {
 
         } catch (error) {
             console.error("Failed to save run data:", error);
-            // Optionally: show an error toast to the user
         } finally {
             router.push('/dashboard');
         }
@@ -201,6 +268,9 @@ export default function RunPlayer({ book }: RunPlayerProps) {
 
     return (
         <div className="relative min-h-screen w-full flex flex-col items-center justify-between text-white p-4 sm:p-6 md:p-8">
+            {/* Hidden Audio Player */}
+            <audio ref={audioRef} src={book.audioUrls[currentTrackIndex]} />
+
             <Image
                 src={book.coverImageUrl}
                 alt={book.title}
@@ -262,7 +332,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                 {runState !== 'idle' && (
                     <>
                         <div className="flex items-center justify-center gap-4">
-                            <Button variant="ghost" size="icon" className="h-16 w-16" onClick={() => setAudioPosition(p => Math.max(0, p - 30))}>
+                            <Button variant="ghost" size="icon" className="h-16 w-16" onClick={() => handleSeek(-30)}>
                                 <SkipBack className="h-8 w-8"/>
                             </Button>
                             <Button
@@ -272,7 +342,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                             >
                                 {runState === 'running' ? <Pause className="h-10 w-10"/> : <Play className="h-10 w-10 ml-1"/>}
                             </Button>
-                            <Button variant="ghost" size="icon" className="h-16 w-16" onClick={() => setAudioPosition(p => Math.min(bookTotalSeconds, p + 30))}>
+                            <Button variant="ghost" size="icon" className="h-16 w-16" onClick={() => handleSeek(30)}>
                                 <SkipForward className="h-8 w-8"/>
                             </Button>
                         </div>
