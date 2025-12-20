@@ -51,11 +51,16 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                 setIsLoading(false);
                 return;
             }
-            if (!audioRef.current) return;
+            if (!audioRef.current) {
+                setIsLoading(false); // Ensure loading stops even if ref is not ready initially
+                return;
+            }
 
             // Use the first audio URL. This implementation assumes one audio file per book.
             if (book.audioUrls.length > 0) {
                 audioRef.current.src = book.audioUrls[0];
+            } else {
+                 console.warn("Book has no audio URLs.");
             }
 
             try {
@@ -68,10 +73,16 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                     setProgressRecordId(record.id);
                     const savedPosition = record.last_position_seconds || 0;
                     
-                    // Set the starting position for the audio element
-                    audioRef.current.currentTime = savedPosition;
-                    setAudioPosition(savedPosition);
-                    setBookTimeRemaining(bookTotalSeconds - savedPosition);
+                    const handleMetadataLoaded = () => {
+                         if (audioRef.current) {
+                            audioRef.current.currentTime = savedPosition;
+                            setAudioPosition(savedPosition);
+                            setBookTimeRemaining(bookTotalSeconds - savedPosition);
+                         }
+                    }
+                    
+                    audioRef.current.addEventListener('loadedmetadata', handleMetadataLoaded, { once: true });
+                    
                 } else {
                     setBookTimeRemaining(bookTotalSeconds);
                 }
