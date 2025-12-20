@@ -255,12 +255,19 @@ export async function updateUserProfile(userId: string, data: { name?: string; w
     }
 }
 
-export async function createBook(formData: FormData) {
+export async function createBook(textData: object, fileData: FormData) {
     try {
-        const record = await pb.collection('books').create(formData);
+        // Step 1: Create the record with text data first
+        const record = await pb.collection('books').create(textData);
+
+        // Step 2: If the first step was successful and there are files, update the record with files
+        if (fileData.entries().next().value) {
+             const updatedRecord = await pb.collection('books').update(record.id, fileData);
+             return mapBook(updatedRecord);
+        }
+        
         return mapBook(record);
     } catch (error: any) {
-        // Log detalhado do erro
         console.error("----------- DETAILED POCKETBASE ERROR -----------");
         console.error("Failed to create book:", error);
         if (error && typeof error === 'object' && 'response' in error) {
@@ -276,7 +283,6 @@ export async function updateBook(id: string, data: FormData | object) {
         const record = await pb.collection('books').update(id, data);
         return mapBook(record);
     } catch (error: any) {
-        // Log detalhado do erro
         console.error(`----------- DETAILED POCKETBASE ERROR (UPDATE ${id}) -----------`);
         console.error("Failed to update book:", error);
         if (error && typeof error === 'object' && 'response' in error) {

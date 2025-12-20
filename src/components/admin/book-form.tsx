@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -55,7 +56,7 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
     const handleAudioChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const files = event.target.files;
         if (!files || files.length === 0) {
-            setValue('durationSec', 0);
+            if (!bookToEdit) setValue('durationSec', 0);
             return;
         }
 
@@ -94,46 +95,51 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
     }
 
     const onSubmit: SubmitHandler<FormValues> = async (data) => {
-        const formData = new FormData();
-        formData.append('title', data.title);
-        formData.append('author', data.author);
-        formData.append('description', data.description);
-        
-        if (data.durationSec) {
-            formData.append('durationSec', data.durationSec.toString());
+        const textData = {
+            title: data.title,
+            author: data.author,
+            description: data.description,
+            durationSec: data.durationSec || 0,
+        };
+
+        const fileData = new FormData();
+        let hasFiles = false;
+
+        if (data.cover && data.cover.length > 0) {
+            fileData.append('cover', data.cover[0]);
+            hasFiles = true;
         }
-        
-        if (data.cover?.[0]) {
-            formData.append('cover', data.cover[0]);
-        }
-        
+
         if (data.audioFiles && data.audioFiles.length > 0) {
-            for (let i = 0; i < data.audioFiles.length; i++) {
-                formData.append('audioFiles', data.audioFiles[i]);
+            for (const file of Array.from(data.audioFiles)) {
+                fileData.append('audioFiles', file);
             }
+            hasFiles = true;
         }
 
         try {
             if (bookToEdit) {
-                if (!data.cover?.[0] && !data.audioFiles?.[0]) {
-                  const dataToSend: {[key: string]: any} = {
-                    title: data.title,
-                    author: data.author,
-                    description: data.description,
-                  }
-                  if (data.durationSec) {
-                    dataToSend.durationSec = data.durationSec;
-                  }
-                  await updateBook(bookToEdit.id, dataToSend);
-                } else {
-                  await updateBook(bookToEdit.id, formData);
+                // Se estamos editando, atualizamos primeiro os textos
+                await updateBook(bookToEdit.id, textData);
+                // Se houver novos arquivos, atualizamos o registro com eles
+                if (hasFiles) {
+                    await updateBook(bookToEdit.id, fileData);
                 }
                 toast({
                     title: "Sucesso!",
                     description: "Livro atualizado com sucesso.",
                 });
             } else {
-                await createBook(formData);
+                // Se estamos criando, precisamos dos arquivos
+                if (!data.cover[0]) {
+                     toast({
+                        title: "Campo obrigatório",
+                        description: "A imagem de capa é obrigatória para criar um novo livro.",
+                        variant: 'destructive',
+                    });
+                    return;
+                }
+                await createBook(textData, fileData);
                  toast({
                     title: "Sucesso!",
                     description: "Novo livro adicionado à biblioteca.",
@@ -186,7 +192,7 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
                     {errors.cover && <p className="text-sm text-destructive">{errors.cover.message}</p>}
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="book-audio">Arquivos de Áudio</Label>
+                    <Label htmlFor="book-audio">Arquivos de Áudio (opcional ao editar)</Label>
                     <Input id="book-audio" type="file" accept="audio/*" multiple {...register("audioFiles")} onChange={handleAudioChange} />
                 </div>
             </div>
