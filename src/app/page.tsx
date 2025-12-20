@@ -15,8 +15,8 @@ const features = [
   },
   {
     icon: <BrainCircuit className="h-8 w-8 text-primary" />,
-    title: "Estimador de Ritmo com IA",
-    description: "Nossa IA inteligente calcula exatamente a distância ou o tempo que você precisa correr para terminar seu livro, adaptado ao seu ritmo pessoal."
+    title: "Estimador de Ritmo Inteligente",
+    description: "Nossa calculadora simples estima a distância que você precisa correr para terminar seu livro, com base em um ritmo médio de corrida ou caminhada."
   },
   {
     icon: <Dumbbell className="h-8 w-8 text-primary" />,

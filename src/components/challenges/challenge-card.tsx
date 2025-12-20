@@ -14,9 +14,17 @@ type ChallengeCardProps = {
 export default async function ChallengeCard({ challenge, userId }: ChallengeCardProps) {
     const userProgressList = await getUserProgress(userId);
 
-    const booksInProgressForChallenge = userProgressList.filter(p => p.book && challenge.requiredBooks.includes(p.book.id));
-    const booksCompleted = booksInProgressForChallenge.filter(p => p.progressPercent === 100).length;
-    const progress = (booksCompleted / challenge.requiredBooks.length) * 100;
+    // Filter progress for books that are part of this challenge's required books
+    const challengeBookProgress = userProgressList.filter(p => 
+        p.book && challenge.requiredBooks.includes(p.book.id)
+    );
+
+    const booksCompleted = challengeBookProgress.filter(p => p.progressPercent === 100).length;
+    
+    const progress = challenge.requiredBooks.length > 0 
+        ? (booksCompleted / challenge.requiredBooks.length) * 100 
+        : 0;
+
     const badge = challenge.badge;
 
     return (

@@ -1,4 +1,4 @@
-import { pb, getFileUrl as getPbFileUrl } from './pocketbase';
+import { pb } from './pocketbase';
 import type { Book, UserProgress, Challenge, Badge, User, Run } from './types';
 import type { BooksResponse, ChallengesResponse, UserProgressResponse, RunHistoryResponse, BadgesResponse, UsersResponse } from './types-pocketbase';
 import * as LucideIcons from 'lucide-react';
@@ -108,6 +108,63 @@ export async function getUserProgress(userId: string): Promise<UserProgress[]> {
     }
 }
 
+async function getEarnedBadges(userId: string): Promise<Badge[]> {
+    try {
+        const earnedBadgesRecords = await pb.collection('user_earned_badges').getFullList({
+            filter: `user.id = "${userId}"`,
+            expand: 'badge'
+        });
+        return earnedBadgesRecords.map(ubr => {
+            const badgeRecord = ubr.expand?.badge as BadgesResponse | undefined;
+            return badgeRecord ? mapBadge(badgeRecord) : null;
+        }).filter((b): b is Badge => b !== null);
+    } catch (error) {
+        console.error("Could not fetch earned badges:", error);
+        return [];
+    }
+}
+
+async function getRunHistory(userId: string): Promise<Run[]> {
+    try {
+        const runHistoryRecords = await pb.collection('run_history').getFullList({
+            filter: `user.id = "${userId}"`,
+            sort: '-date',
+        });
+        return runHistoryRecords.map(mapRunHistory);
+    } catch (error) {
+        console.error("Could not fetch run history:", error);
+        return [];
+    }
+}
+
+async function getUserStats(userId: string, runHistory: Run[], allUserProgress: UserProgress[]) {
+    try {
+        // These can be calculated from data we already have.
+        const booksFinished = allUserProgress.filter(p => p.progressPercent === 100).length;
+        const totalKilometers = runHistory.reduce((sum, run) => sum + run.distance, 0);
+
+        // TODO: Implement more complex calculations if needed.
+        const totalHours = 0; 
+        const avgPace = "0'00\"";
+
+        return {
+            booksFinished,
+            totalKilometers,
+            totalHours,
+            avgPace,
+        };
+    } catch (error) {
+        console.error("Could not calculate user stats:", error);
+        return {
+            booksFinished: 0,
+            totalKilometers: 0,
+            totalHours: 0,
+            avgPace: "0'00\"",
+        };
+    }
+}
+
+
 export async function getBadges(): Promise<Badge[]> {
      try {
         const records = await pb.collection('badges').getFullList();
@@ -122,32 +179,14 @@ export async function getUser(userId: string): Promise<User | null> {
     try {
         const userRecord = await pb.collection('users').getOne(userId);
 
-        const earnedBadgesRecords = await pb.collection('user_earned_badges').getFullList({
-            filter: `user.id = "${userId}"`,
-            expand: 'badge'
-        });
-
-        const earnedBadges = earnedBadgesRecords.map(ubr => {
-            const badgeRecord = ubr.expand?.badge as BadgesResponse | undefined;
-            return badgeRecord ? mapBadge(badgeRecord) : null;
-        }).filter((b): b is Badge => b !== null);
-
-        const runHistoryRecords = await pb.collection('run_history').getFullList({
-            filter: `user.id = "${userId}"`,
-            sort: '-date',
-        });
-
-        const runHistory = runHistoryRecords.map(mapRunHistory);
-
-        const allUserProgress = await getUserProgress(userId);
-
-        const stats = {
-            booksFinished: allUserProgress.filter(p => p.progressPercent === 100).length,
-            totalKilometers: runHistory.reduce((sum, run) => sum + run.distance, 0),
-            totalHours: 0, // This would need to be calculated based on run duration if tracked
-            avgPace: "0'00\"/km", // This would also need calculation
-        };
-
+        // Fetch related data in parallel to be more efficient
+        const [earnedBadges, runHistory, allUserProgress] = await Promise.all([
+            getEarnedBadges(userId),
+            getRunHistory(userId),
+            getUserProgress(userId),
+        ]);
+        
+        const stats = await getUserStats(userId, runHistory, allUserProgress);
 
         return {
             id: userRecord.id,
@@ -167,5 +206,11 @@ export async function getUser(userId: string): Promise<User | null> {
 
 // We will use a mock user for now, as authentication is not yet implemented
 export async function getMockUser(): Promise<User | null> {
-    return getUser(MOCK_USER_ID);
+    try {
+      const user = await getUser(MOCK_USER_ID);
+      return user;
+    } catch (error) {
+      console.error("Failed to get mock user:", error);
+      return null;
+    }
 }

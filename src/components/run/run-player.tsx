@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { Card } from '../ui/card';
 import { useRouter } from 'next/navigation';
 import { pb } from '@/lib/pocketbase';
+import { Loader2 } from 'lucide-react';
 
 type RunPlayerProps = {
     book: Book;
@@ -22,7 +23,7 @@ const MOCK_USER_ID = 'pvl44h0l3f2cb09';
 export default function RunPlayer({ book }: RunPlayerProps) {
     const router = useRouter();
 
-    const [initialProgress, setInitialProgress] = useState({ lastPositionSeconds: 0, progressPercent: 0 });
+    const [lastPosition, setLastPosition] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
 
     const [isPlaying, setIsPlaying] = useState(true);
@@ -42,11 +43,9 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                     filter: `user.id = "${MOCK_USER_ID}" && book.id = "${book.id}"`
                 });
                 if (progressRecords.length > 0) {
-                    setInitialProgress({
-                        lastPositionSeconds: progressRecords[0].last_position_seconds,
-                        progressPercent: progressRecords[0].progress_percent,
-                    });
-                    setAudioPosition(progressRecords[0].last_position_seconds);
+                    const startPosition = progressRecords[0].last_position_seconds;
+                    setLastPosition(startPosition);
+                    setAudioPosition(startPosition);
                 }
             } catch (error) {
                 console.error("Failed to fetch user progress", error);
@@ -106,11 +105,13 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                 filter: `user.id = "${MOCK_USER_ID}" && book.id = "${book.id}"`
             });
 
+            const finalProgressPercent = Math.min(100, audioProgressPercent);
+
             if (progressRecords.length > 0) {
                 // Update existing progress
                 const recordId = progressRecords[0].id;
                 await pb.collection('user_progress').update(recordId, {
-                    progress_percent: audioProgressPercent,
+                    progress_percent: finalProgressPercent,
                     last_position_seconds: audioPosition,
                 });
             } else {
@@ -118,7 +119,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                 await pb.collection('user_progress').create({
                     user: MOCK_USER_ID,
                     book: book.id,
-                    progress_percent: audioProgressPercent,
+                    progress_percent: finalProgressPercent,
                     last_position_seconds: audioPosition,
                 });
             }
@@ -137,6 +138,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     if (isLoading) {
         return (
             <div className="flex min-h-screen items-center justify-center bg-background">
+                 <Loader2 className="h-8 w-8 animate-spin text-primary mr-3" />
                 <p className="text-foreground">Carregando sua corrida...</p>
             </div>
         );

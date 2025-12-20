@@ -29,7 +29,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <nav className="fixed bottom-0 left-0 right-0 bg-card border-t z-10">
                     <div className="flex justify-around h-16 items-center">
                         {navItems.map((item) => {
-                            const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href)) || (pathname === "/" && item.href === "/dashboard");
+                            const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
                             return (
                             <Link key={item.href} href={item.href} className={cn("flex flex-col items-center gap-1", isActive ? "text-primary" : "text-muted-foreground")}>
                                 <item.icon className="h-6 w-6" />
@@ -52,7 +52,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <nav className="flex-1 p-4">
                     <ul>
                         {navItems.map((item) => {
-                            const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href)) || (pathname === "/" && item.href === "/dashboard");
+                             const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
                             return (
                                 <li key={item.href}>
                                     <Link href={item.href} className={cn("flex items-center gap-3 p-3 rounded-lg transition-colors", isActive ? "bg-primary text-primary-foreground" : "hover:bg-muted/50 text-foreground")}>
