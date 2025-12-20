@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useState, useEffect, useRef } from 'react';
@@ -52,7 +53,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                 return;
             }
             if (!audioRef.current) {
-                setIsLoading(false); // Ensure loading stops even if ref is not ready initially
+                // This might happen on initial render, so we just wait
                 return;
             }
 
@@ -81,6 +82,8 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                          }
                     }
                     
+                    // Make sure we only set this up once
+                    audioRef.current.removeEventListener('loadedmetadata', handleMetadataLoaded);
                     audioRef.current.addEventListener('loadedmetadata', handleMetadataLoaded, { once: true });
                     
                 } else {
@@ -355,3 +358,4 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         </div>
     )
 }
+
