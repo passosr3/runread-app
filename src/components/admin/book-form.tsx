@@ -27,7 +27,7 @@ type FormValues = {
     description: string;
     cover?: FileList;
     audioFiles?: FileList;
-    durationSec: number;
+    durationSec?: number;
 };
 
 type BookFormProps = {
@@ -98,7 +98,10 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
         formData.append('title', data.title);
         formData.append('author', data.author);
         formData.append('description', data.description);
-        formData.append('durationSec', data.durationSec.toString());
+        
+        if (data.durationSec) {
+          formData.append('durationSec', data.durationSec.toString());
+        }
         
         if (data.cover && data.cover.length > 0) {
             formData.append('cover', data.cover[0]);
@@ -130,7 +133,7 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
             console.error(error);
             toast({
                 title: "Erro!",
-                description: `Não foi possível ${bookToEdit ? 'atualizar' : 'criar'} o livro.`,
+                description: `Não foi possível ${bookToEdit ? 'atualizar' : 'criar'} o livro. Verifique as permissões no PocketBase.`,
                 variant: 'destructive',
             });
         }
@@ -172,7 +175,6 @@ export function BookForm({ bookToEdit, onSuccess, onCancel }: BookFormProps) {
                     <Input id="book-duration" type="number" placeholder="Calculado automaticamente..." {...register("durationSec", { valueAsNumber: true })} readOnly={isCalculating || (watch('audioFiles') && watch('audioFiles')?.length > 0)} />
                     {isCalculating && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin" />}
                 </div>
-                {errors.durationSec && <p className="text-sm text-destructive">{errors.durationSec.message}</p>}
             </div>
             
             {bookToEdit ? (
