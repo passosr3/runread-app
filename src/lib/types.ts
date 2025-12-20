@@ -20,7 +20,7 @@ export type UserProgress = {
 export type Badge = {
   id: string;
   name: string;
-  icon: React.ComponentType<{ className?: string }>;
+  iconUrl: string;
 };
 
 export type Challenge = {

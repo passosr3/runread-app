@@ -22,19 +22,30 @@ export default function ChallengeCard({ challenge, userId }: ChallengeCardProps)
         async function calculateProgress() {
             if (!userId) return;
 
-            const userProgressList = await getUserProgress(userId);
-            
-            const challengeBookProgress = userProgressList.filter(p => 
-                p.book && challenge.requiredBooks.includes(p.book.id)
-            );
+            // This part of the logic might be complex depending on how progress is tracked
+            // For now, we assume getUserProgress can be used and we can filter by challenge books
+            // This might require a more specific API call in the future.
+            try {
+                const userProgressList = await getUserProgress(userId);
+                
+                if (challenge.requiredBooks && challenge.requiredBooks.length > 0) {
+                    const challengeBookProgress = userProgressList.filter(p => 
+                        p.book && challenge.requiredBooks.includes(p.book.id)
+                    );
 
-            const completedCount = challengeBookProgress.filter(p => p.progressPercent === 100).length;
-            setBooksCompleted(completedCount);
-            
-            const progressPercentage = challenge.requiredBooks.length > 0 
-                ? (completedCount / challenge.requiredBooks.length) * 100 
-                : 0;
-            setProgress(progressPercentage);
+                    const completedCount = challengeBookProgress.filter(p => p.progressPercent === 100).length;
+                    setBooksCompleted(completedCount);
+                    
+                    const progressPercentage = (completedCount / challenge.requiredBooks.length) * 100;
+                    setProgress(progressPercentage);
+                } else {
+                     // Handle challenges that are not book-based (e.g., run 10km)
+                     // This logic needs to be defined based on challenge.goalType
+                     setProgress(0); // Placeholder
+                }
+            } catch (e) {
+                console.error("Failed to calculate challenge progress", e);
+            }
         }
 
         calculateProgress();
@@ -59,16 +70,22 @@ export default function ChallengeCard({ challenge, userId }: ChallengeCardProps)
             </div>
             <CardContent className="p-6 space-y-4">
                 <p className="text-muted-foreground">{challenge.description}</p>
-                <div>
-                    <div className="flex justify-between items-center mb-1">
-                        <span className="text-sm font-medium">Progresso</span>
-                        <span className="text-sm font-medium text-muted-foreground">{booksCompleted} / {challenge.requiredBooks.length} livros</span>
+                
+                {challenge.requiredBooks && challenge.requiredBooks.length > 0 && (
+                    <div>
+                        <div className="flex justify-between items-center mb-1">
+                            <span className="text-sm font-medium">Progresso</span>
+                            <span className="text-sm font-medium text-muted-foreground">{booksCompleted} / {challenge.requiredBooks.length} livros</span>
+                        </div>
+                        <Progress value={progress} />
                     </div>
-                    <Progress value={progress} />
-                </div>
+                )}
+
                 <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2">
-                        {badge && <badge.icon className="h-5 w-5 text-accent" />}
+                        {badge && badge.iconUrl && (
+                            <Image src={badge.iconUrl} alt={badge.name} width={20} height={20} className="text-accent" />
+                        )}
                         <span className="font-semibold text-accent">{badge?.name || 'Recompensa de Emblema'}</span>
                     </div>
                     <Button>
