@@ -6,7 +6,6 @@ export type Book = {
   author: string;
   coverImageUrl: string;
   synopsis: string;
-  genre: string;
   durationMinutes: number;
 };
 
@@ -44,6 +43,7 @@ export type User = {
   avatarUrl: string;
   weight_kg?: number;
   height_cm?: number;
+  adm?: boolean;
   stats: {
     booksFinished: number;
     booksInProgress: number;

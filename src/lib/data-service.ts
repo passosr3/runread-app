@@ -16,7 +16,6 @@ function mapBook(record: BooksResponse): Book {
         author: record.author,
         coverImageUrl: getFileUrl(record, 'cover', 'https://placehold.co/300x450'),
         synopsis: record.description,
-        genre: '', // Removed from schema
         durationMinutes: (record.durationSec || 0) / 60,
     };
 }
@@ -206,6 +205,7 @@ export async function getUser(userId: string): Promise<User | null> {
             avatarUrl: getFileUrl(userRecord, 'avatar', 'https://placehold.co/100x100'),
             weight_kg: userRecord.weight_kg,
             height_cm: userRecord.height_cm,
+            adm: userRecord.adm,
             stats,
             badges: earnedBadges,
             runHistory,
@@ -229,7 +229,8 @@ export async function getBookProgressForUser(userId: string, bookId: string): Pr
         }
         return null;
     } catch (error) {
-        console.warn(`Could not fetch progress for book ${bookId} for user ${userId}.`, error);
+        // This can happen if a user has never read this book, so we don't need to log it as a big error
+        console.log(`No progress found for book ${bookId} for user ${userId}. Assuming new book.`);
         return null;
     }
 }

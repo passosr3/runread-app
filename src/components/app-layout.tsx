@@ -2,7 +2,7 @@
 'use client'
 
 import { useIsMobile } from "@/hooks/use-mobile"
-import { BookOpen, Dumbbell, LayoutDashboard, Trophy, User } from "lucide-react"
+import { BookOpen, Dumbbell, LayoutDashboard, ShieldCheck, Trophy, User } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { cn } from "@/lib/utils"
@@ -16,6 +16,9 @@ const navItems = [
     { href: "/challenges", label: "Desafios", icon: Trophy },
     { href: "/profile", label: "Perfil", icon: User },
 ]
+
+const adminNavItem = { href: "/admin", label: "Admin", icon: ShieldCheck };
+
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
     const isMobile = useIsMobile()
@@ -38,6 +41,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     if (isMobile === undefined) {
         return <Loading />;
     }
+    
+    const currentNavItems = user?.adm ? [...navItems, adminNavItem] : navItems;
+
 
     if (isMobile) {
         return (
@@ -45,7 +51,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <main className="flex-1 pb-20">{children}</main>
                 <nav className="fixed bottom-0 left-0 right-0 bg-card border-t z-10">
                     <div className="flex justify-around h-16 items-center">
-                        {navItems.map((item) => {
+                        {currentNavItems.map((item) => {
                             const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
                             return (
                             <Link key={item.href} href={item.href} className={cn("flex flex-col items-center gap-1", isActive ? "text-primary" : "text-muted-foreground")}>
@@ -68,7 +74,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </div>
                 <nav className="flex-1 p-4">
                     <ul>
-                        {navItems.map((item) => {
+                        {currentNavItems.map((item) => {
                              const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href));
                             return (
                                 <li key={item.href}>

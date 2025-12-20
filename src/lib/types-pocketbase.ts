@@ -82,6 +82,7 @@ export type UsersRecord = {
 	avatar?: string
 	weight_kg?: number
 	height_cm?: number
+    adm?: boolean
 }
 
 // Response types include system fields and match responses from the PocketBase API
