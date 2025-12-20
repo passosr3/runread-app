@@ -52,14 +52,9 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                 setIsLoading(false);
                 return;
             }
-            if (!audioRef.current) {
-                // This might happen on initial render, so we just wait
-                return;
-            }
 
-            // Use the first audio URL. This implementation assumes one audio file per book.
             if (book.audioUrls.length > 0) {
-                audioRef.current.src = book.audioUrls[0];
+                audioRef.current!.src = book.audioUrls[0];
             } else {
                  console.warn("Book has no audio URLs.");
             }
@@ -78,27 +73,20 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                          if (audioRef.current) {
                             audioRef.current.currentTime = savedPosition;
                             setAudioPosition(savedPosition);
-                            setBookTimeRemaining(bookTotalSeconds - savedPosition);
                          }
                     }
                     
-                    // Make sure we only set this up once
-                    audioRef.current.removeEventListener('loadedmetadata', handleMetadataLoaded);
-                    audioRef.current.addEventListener('loadedmetadata', handleMetadataLoaded, { once: true });
+                    audioRef.current!.addEventListener('loadedmetadata', handleMetadataLoaded, { once: true });
                     
-                } else {
-                    setBookTimeRemaining(bookTotalSeconds);
                 }
-
             } catch (error) {
                 console.warn("Could not fetch user progress (might be a new book)", error);
-                setBookTimeRemaining(bookTotalSeconds);
             } finally {
                 setIsLoading(false);
             }
         }
         fetchProgressAndSetupAudio();
-    }, [book.id, userId, book.audioUrls, bookTotalSeconds]);
+    }, [book.id, userId, book.audioUrls]);
     
     // Countdown timer
     useEffect(() => {
@@ -162,7 +150,6 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         if (audioRef.current) {
             const newPosition = Math.max(0, Math.min(bookTotalSeconds, audioRef.current.currentTime + seconds));
             audioRef.current.currentTime = newPosition;
-            // The timeupdate event will handle state updates
         }
     };
 
@@ -359,3 +346,6 @@ export default function RunPlayer({ book }: RunPlayerProps) {
     )
 }
 
+
+
+    
