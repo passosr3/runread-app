@@ -56,6 +56,7 @@ function mapRunHistory(record: RunsResponse): Run {
     return {
         date: record.endedAt,
         distance: record.distanceKm,
+        durationSec: record.durationSec,
     };
 }
 
@@ -106,6 +107,8 @@ export async function getUserProgress(userId: string): Promise<UserProgress[]> {
 async function getEarnedBadges(userId: string): Promise<Badge[]> {
     // This logic needs to be based on completed challenges.
     // For now, we'll keep it simple and return an empty array.
+    // In the future, we could check which challenges are 100% complete
+    // and fetch the associated badges.
     return [];
 }
 
@@ -130,17 +133,9 @@ function getUserStats(runHistory: Run[], allUserProgress: UserProgress[]) {
 
         const totalKilometers = runHistory.reduce((sum, run) => sum + run.distance, 0);
 
-        const totalDurationSeconds = runHistory.reduce((total, run) => {
-            if (run.startedAt && run.endedAt) {
-                const start = new Date(run.startedAt);
-                const end = new Date(run.endedAt);
-                return total + (end.getTime() - start.getTime()) / 1000;
-            }
-            return total;
-        }, 0);
-        
+        const totalDurationSeconds = runHistory.reduce((sum, run) => sum + (run.durationSec || 0), 0);
         const totalHours = totalDurationSeconds / 3600;
-
+        
         const avgPaceSecondsPerKm = totalKilometers > 0 ? totalDurationSeconds / totalKilometers : 0;
         
         const paceMinutes = Math.floor(avgPaceSecondsPerKm / 60);

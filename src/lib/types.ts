@@ -36,8 +36,7 @@ export type Challenge = {
 export type Run = {
   date: string,
   distance: number,
-  startedAt?: string,
-  endedAt?: string,
+  durationSec: number,
 }
 
 export type User = {
