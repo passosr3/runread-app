@@ -58,7 +58,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
                     setProgressRecordId(record.id);
                 }
             } catch (error) {
-                console.warn("Failed to fetch user progress (might be a new book)", error);
+                console.warn("Could not fetch user progress (might be a new book)", error);
             } finally {
                 setIsLoading(false);
             }
@@ -91,7 +91,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
             
             // Only advance audio if not paused
             if (runState === 'running') {
-                setAudioPosition(prev => prev + 1);
+                setAudioPosition(prev => Math.min(bookTotalSeconds, prev + 1));
             }
             
             // Simulate pace variation and distance increase
@@ -103,7 +103,7 @@ export default function RunPlayer({ book }: RunPlayerProps) {
         return () => {
             if (interval) clearInterval(interval);
         };
-    }, [runState, currentPace, isLoading, userId]);
+    }, [runState, currentPace, isLoading, userId, bookTotalSeconds]);
     
     const formatTime = (seconds: number) => {
         const h = Math.floor(seconds / 3600).toString().padStart(2, '0');

@@ -39,46 +39,44 @@ export type AuthSystemFields<T = never> = {
 // Record types for each collection
 
 export type BadgesRecord = {
-	title?: string
+	title: string
     description?: string
-	icon?: string
+	icon: string
 }
 
 export type BooksRecord = {
-	title?: string
-	author?: string
-	description?: string
-	cover?: string
+	title: string
+	author: string
+	description: string
+	cover: string
 	audioUrl?: string
-	durationSec?: number
+	durationSec: number
     rating?: number
     genre?: string
 }
 
 export type ChallengesRecord = {
-	title?: string
-	description?: string
+	title: string
+	description: string
 	image?: string
-	required_books?: RecordIdString[]
-	badge?: RecordIdString
+	required_books: RecordIdString[]
+	badge: RecordIdString
 }
 
 export type RunsRecord = {
-    user?: RecordIdString
-    book?: RecordIdString
-    startedAt?: IsoDateString
-    endedAt?: IsoDateString
-    distanceKm?: number
-    durationSec?: number
-	date?: IsoDateString
-	distance_km?: number
+    user: RecordIdString
+    book: RecordIdString
+    startedAt: IsoDateString
+    endedAt: IsoDateString
+    distanceKm: number
+    durationSec: number
 }
 
 export type UserProgressRecord = {
-	book?: RecordIdString
-	last_position_seconds?: number
-	progress_percent?: number
-	user?: RecordIdString
+	user: RecordIdString
+	book: RecordIdString
+	progress_percent: number
+	last_position_seconds: number
 }
 
 export type UsersRecord = {

@@ -8,48 +8,37 @@ import { getUserProgress } from "@/lib/data-service";
 import Image from "next/image";
 import { Award } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useAuth } from "@/contexts/auth-context";
 
 type ChallengeCardProps = {
     challenge: Challenge;
-    userId: string;
 }
 
-export default function ChallengeCard({ challenge, userId }: ChallengeCardProps) {
+export default function ChallengeCard({ challenge }: ChallengeCardProps) {
+    const { user } = useAuth();
     const [progress, setProgress] = useState(0);
     const [booksCompleted, setBooksCompleted] = useState(0);
 
     useEffect(() => {
-        async function calculateProgress() {
-            if (!userId) return;
+        if (!user) return;
+        
+        const userProgressList = user.progress;
 
-            // This part of the logic might be complex depending on how progress is tracked
-            // For now, we assume getUserProgress can be used and we can filter by challenge books
-            // This might require a more specific API call in the future.
-            try {
-                const userProgressList = await getUserProgress(userId);
-                
-                if (challenge.requiredBooks && challenge.requiredBooks.length > 0) {
-                    const challengeBookProgress = userProgressList.filter(p => 
-                        p.book && challenge.requiredBooks.includes(p.book.id)
-                    );
+        if (challenge.requiredBooks && challenge.requiredBooks.length > 0) {
+            const challengeBookProgress = userProgressList.filter(p => 
+                p.book && challenge.requiredBooks.includes(p.book.id)
+            );
 
-                    const completedCount = challengeBookProgress.filter(p => p.progressPercent === 100).length;
-                    setBooksCompleted(completedCount);
-                    
-                    const progressPercentage = (completedCount / challenge.requiredBooks.length) * 100;
-                    setProgress(progressPercentage);
-                } else {
-                     // Handle challenges that are not book-based (e.g., run 10km)
-                     // This logic needs to be defined based on challenge.goalType
-                     setProgress(0); // Placeholder
-                }
-            } catch (e) {
-                console.error("Failed to calculate challenge progress", e);
-            }
+            const completedCount = challengeBookProgress.filter(p => p.progressPercent >= 100).length;
+            setBooksCompleted(completedCount);
+            
+            const progressPercentage = (completedCount / challenge.requiredBooks.length) * 100;
+            setProgress(progressPercentage);
+        } else {
+            setProgress(0); 
         }
 
-        calculateProgress();
-    }, [challenge, userId]);
+    }, [challenge, user]);
 
 
     const badge = challenge.badge;
@@ -84,13 +73,13 @@ export default function ChallengeCard({ challenge, userId }: ChallengeCardProps)
                 <div className="flex justify-between items-center">
                     <div className="flex items-center gap-2">
                         {badge && badge.iconUrl && (
-                            <Image src={badge.iconUrl} alt={badge.name} width={20} height={20} className="text-accent" />
+                            <Image src={badge.iconUrl} alt={badge.name} width={24} height={24} className="text-accent" />
                         )}
                         <span className="font-semibold text-accent">{badge?.name || 'Recompensa de Emblema'}</span>
                     </div>
                     <Button>
                         <Award className="mr-2 h-4 w-4" />
-                        Entrar no Desafio
+                        Ver Desafio
                     </Button>
                 </div>
             </CardContent>

@@ -105,12 +105,27 @@ export async function getUserProgress(userId: string): Promise<UserProgress[]> {
     }
 }
 
-async function getEarnedBadges(userId: string): Promise<Badge[]> {
-    // This logic needs to be based on completed challenges.
-    // For now, we'll keep it simple and return an empty array.
-    // In the future, we could check which challenges are 100% complete
-    // and fetch the associated badges.
-    return [];
+async function getEarnedBadges(userId: string, allProgress: UserProgress[]): Promise<Badge[]> {
+    try {
+        const challenges = await getChallenges();
+        const earnedBadges: Badge[] = [];
+
+        for (const challenge of challenges) {
+            if (challenge.requiredBooks && challenge.requiredBooks.length > 0) {
+                const completedBooks = challenge.requiredBooks.filter(bookId => {
+                    const progress = allProgress.find(p => p.book?.id === bookId);
+                    return progress && progress.progressPercent >= 100;
+                });
+                if (completedBooks.length === challenge.requiredBooks.length) {
+                    earnedBadges.push(challenge.badge);
+                }
+            }
+        }
+        return earnedBadges;
+    } catch(e) {
+        console.error("Could not determine earned badges", e);
+        return [];
+    }
 }
 
 async function getRunHistory(userId: string): Promise<Run[]> {
@@ -183,7 +198,7 @@ export async function getUser(userId: string): Promise<User | null> {
             getUserProgress(userId),
         ]);
 
-        const earnedBadges = await getEarnedBadges(userId);
+        const earnedBadges = await getEarnedBadges(userId, allUserProgress);
         
         const stats = getUserStats(runHistory, allUserProgress);
 
