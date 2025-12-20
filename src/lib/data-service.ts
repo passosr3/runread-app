@@ -45,6 +45,7 @@ function mapBadge(record: BadgesResponse): Badge {
 function mapUserProgress(record: UserProgressResponse): UserProgress {
     const book = record.expand?.book as BooksResponse | undefined;
     return {
+        id: record.id,
         book: book ? mapBook(book) : undefined,
         progressPercent: record.progress_percent,
         lastPositionSeconds: record.last_position_seconds,
@@ -103,9 +104,8 @@ export async function getUserProgress(userId: string): Promise<UserProgress[]> {
 }
 
 async function getEarnedBadges(userId: string): Promise<Badge[]> {
-    // Since user_earned_badges collection does not exist, we will derive badges
-    // by checking completed challenges. This logic is more complex and will be
-    // implemented later if needed. For now, return empty.
+    // This logic needs to be based on completed challenges.
+    // For now, we'll keep it simple and return an empty array as 'user_earned_badges' does not exist.
     return [];
 }
 
@@ -118,7 +118,7 @@ async function getRunHistory(userId: string): Promise<Run[]> {
         });
         return runHistoryRecords.map(mapRunHistory);
     } catch (error) {
-        console.error("Could not fetch run history (runs) from PocketBase:", error);
+        console.warn("Could not fetch run history from PocketBase:", error);
         return [];
     }
 }
@@ -127,10 +127,11 @@ function getUserStats(runHistory: Run[], allUserProgress: UserProgress[]) {
     try {
         const booksFinished = allUserProgress.filter(p => p.progressPercent === 100).length;
         const totalKilometers = runHistory.reduce((sum, run) => sum + run.distance, 0);
-
-        // TODO: Implement more complex calculations for totalHours and avgPace from run history.
-        const totalHours = runHistory.reduce((sum, run) => sum + ((run as any).durationSec || 0) / 3600, 0);
-        const totalDurationSeconds = runHistory.reduce((sum, run) => sum + ((run as any).durationSec || 0), 0);
+        
+        // These are simplified as we don't have duration in the `runs` collection from the screenshot.
+        const totalHours = runHistory.reduce((sum, run) => sum + (run.distance / 10), 0); // Assuming avg 10km/h
+        const totalDurationSeconds = runHistory.reduce((sum, run) => sum + (run.distance * 6 * 60), 0); // Assuming avg 6min/km
+        
         const avgPaceSecondsPerKm = totalKilometers > 0 ? totalDurationSeconds / totalKilometers : 0;
         
         const paceMinutes = Math.floor(avgPaceSecondsPerKm / 60);
@@ -154,6 +155,7 @@ function getUserStats(runHistory: Run[], allUserProgress: UserProgress[]) {
     }
 }
 
+
 export async function getBadges(): Promise<Badge[]> {
      try {
         const records = await pb.collection('badges').getFullList();
@@ -169,14 +171,15 @@ export async function getUser(userId: string): Promise<User | null> {
         return null;
     }
     try {
-        const userRecord = await pb.collection('users').getOne(userId);
-        
-        // These can fail if the collections don't exist, so we wrap them.
-        const [earnedBadges, runHistory, allUserProgress] = await Promise.all([
-            getEarnedBadges(userId).catch(() => []),
-            getRunHistory(userId).catch(() => []),
-            getUserProgress(userId).catch(() => []),
+        // Fetch all data concurrently
+        const [userRecord, runHistory, allUserProgress] = await Promise.all([
+            pb.collection('users').getOne(userId),
+            getRunHistory(userId),
+            getUserProgress(userId),
         ]);
+
+        // Get badges after determining which challenges are complete
+        const earnedBadges = await getEarnedBadges(userId);
         
         const stats = getUserStats(runHistory, allUserProgress);
 
@@ -191,7 +194,12 @@ export async function getUser(userId: string): Promise<User | null> {
             runHistory,
         };
     } catch (error) {
-        console.error(`Error fetching user ${userId}:`, error);
+         // Show a more descriptive error in the console.
+        if (error instanceof Error && error.message.includes("provide a valid auth model")) {
+            console.error(`Error fetching user ${userId}: Not authenticated. The API rules for 'users' likely require a logged-in user.`, error);
+        } else {
+            console.error(`Error fetching user ${userId}:`, error);
+        }
         return null;
     }
 }

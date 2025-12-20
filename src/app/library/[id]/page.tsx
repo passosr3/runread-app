@@ -1,18 +1,77 @@
-import { getBook } from "@/lib/data-service";
+'use client'
+
+import { getBook, getUserProgress } from "@/lib/data-service";
 import { notFound } from "next/navigation";
 import Image from 'next/image';
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, Star, Zap } from "lucide-react";
+import { Clock, Star, Zap, CheckCircle2, PlayCircle, Loader2 } from "lucide-react";
 import Link from "next/link";
 import PaceEstimator from "@/components/library/pace-estimator";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/contexts/auth-context";
+import { Book as BookType, UserProgress as UserProgressType } from "@/lib/types";
 
-export default async function BookDetailPage({ params }: { params: { id: string } }) {
-    const book = await getBook(params.id);
+export default function BookDetailPage({ params }: { params: { id: string } }) {
+    const { user } = useAuth();
+    const [book, setBook] = useState<BookType | null>(null);
+    const [progress, setProgress] = useState<UserProgressType | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        async function loadBookData() {
+            setLoading(true);
+            const fetchedBook = await getBook(params.id);
+            if (fetchedBook) {
+                setBook(fetchedBook);
+                if (user) {
+                    const allProgress = await getUserProgress(user.id);
+                    const bookProgress = allProgress.find(p => p.book?.id === fetchedBook.id);
+                    setProgress(bookProgress || null);
+                }
+            }
+            setLoading(false);
+        }
+
+        loadBookData();
+    }, [params.id, user]);
+
+    if (loading) {
+        return (
+            <div className="flex min-h-[60vh] items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+        )
+    }
 
     if (!book) {
         notFound();
     }
+
+    const getStatusBadge = () => {
+        if (!progress || progress.progressPercent === 0) {
+            return (
+                <Badge variant="secondary" className="bg-blue-500/10 text-blue-400 border-blue-500/20">
+                    <PlayCircle className="mr-1.5 h-4 w-4" />
+                    Não iniciado
+                </Badge>
+            )
+        }
+        if (progress.progressPercent >= 100) {
+            return (
+                <Badge variant="secondary" className="bg-green-500/10 text-green-400 border-green-500/20">
+                    <CheckCircle2 className="mr-1.5 h-4 w-4" />
+                    Concluído
+                </Badge>
+            )
+        }
+        return (
+             <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">
+                {progress.progressPercent.toFixed(0)}% em andamento
+            </Badge>
+        )
+    }
+
 
     return (
         <div className="p-4 sm:p-6 md:p-8">
@@ -28,13 +87,16 @@ export default async function BookDetailPage({ params }: { params: { id: string 
                      <Link href={`/run/${book.id}`} className="w-full">
                         <Button size="lg" className="w-full mt-6">
                             <Zap className="mr-2 h-5 w-5" />
-                            Correr com este Livro
+                            {progress && progress.progressPercent > 0 && progress.progressPercent < 100 ? 'Continuar Corrida' : 'Correr com este Livro'}
                         </Button>
                     </Link>
                 </div>
                 <div className="md:col-span-2 space-y-6">
-                    <div>
-                        <Badge variant="secondary" className="mb-2">{book.genre}</Badge>
+                    <div className="space-y-2">
+                        <div className="flex items-center gap-4">
+                            <Badge variant="secondary">{book.genre}</Badge>
+                            {getStatusBadge()}
+                        </div>
                         <h1 className="text-4xl font-bold font-headline">{book.title}</h1>
                         <p className="text-xl text-muted-foreground mt-1">por {book.author}</p>
                     </div>
@@ -46,7 +108,7 @@ export default async function BookDetailPage({ params }: { params: { id: string 
                         </div>
                         <div className="flex items-center gap-2">
                             <Clock className="w-5 h-5 text-primary" />
-                            <span className="font-semibold">{Math.floor(book.durationMinutes / 60)}h {book.durationMinutes % 60}m</span>
+                            <span className="font-semibold">{Math.floor(book.durationMinutes)}h {Math.round((book.durationMinutes * 60) % 60)}m</span>
                         </div>
                     </div>
 

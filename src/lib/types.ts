@@ -12,6 +12,7 @@ export type Book = {
 };
 
 export type UserProgress = {
+  id: string; // PocketBase record ID
   book?: Book;
   progressPercent: number;
   lastPositionSeconds: number;
