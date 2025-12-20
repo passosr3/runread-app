@@ -32,10 +32,12 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
                 } else {
                      // If the book is not found after trying, trigger notFound
                     setBook(null);
+                    notFound();
                 }
             } catch (error) {
                 console.error("Failed to load book data", error);
                 setBook(null);
+                notFound();
             }
             setLoading(false);
         }
@@ -52,7 +54,8 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
     }
 
     if (!book) {
-        notFound();
+        // This will be caught by the notFound() calls in useEffect, but it's a good safeguard.
+        return null;
     }
 
     const getStatusBadge = () => {
@@ -80,6 +83,10 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
             </Badge>
         )
     }
+
+    const totalMinutes = book.durationMinutes;
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = Math.round(totalMinutes % 60);
 
 
     return (
@@ -112,7 +119,7 @@ export default function BookDetailPage({ params }: { params: { id: string } }) {
                     <div className="flex items-center gap-6 text-sm">
                         <div className="flex items-center gap-2">
                             <Clock className="w-5 h-5 text-primary" />
-                            <span className="font-semibold">{Math.floor(book.durationMinutes)}h {Math.round((book.durationMinutes * 60) % 60)}m</span>
+                            <span className="font-semibold">{hours}h {minutes}m</span>
                         </div>
                     </div>
 
